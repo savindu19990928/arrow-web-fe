@@ -136,10 +136,10 @@ export function ProductDetail() {
         <span aria-current="page" className="text-ink-700">{product.name}</span>
       </nav>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-[1.12fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-10">
         <ProductGallery product={product} mode={mode} onModeChange={setMode} />
 
-        <div>
+        <div className="min-w-0">
           {badge && <span className="inline-block rounded-md bg-ink px-2.5 py-1 text-xs font-semibold text-white">{badge}</span>}
           {compare && <span className="inline-block rounded-md bg-sale px-2.5 py-1 text-xs font-semibold text-white">Sale</span>}
           <h1 className="headline mt-3 text-4xl md:text-[44px]">{product.name}</h1>
