@@ -97,7 +97,7 @@ export function AddressesPanel() {
       </div>
 
       {editingId !== null &&
-      <form onSubmit={save} className="mt-5 grid gap-4 rounded-3xl border border-line p-5 sm:grid-cols-2 md:p-6">
+      <form onSubmit={save} className="mt-5 grid grid-cols-1 gap-4 rounded-3xl border border-line p-5 sm:grid-cols-2 md:p-6">
           <h3 className="font-semibold sm:col-span-2">{editingId === 'new' ? 'New address' : 'Edit address'}</h3>
           {input('recipient_name', 'Recipient name', true)}
           {input('phone_number', 'Phone', true)}
@@ -112,7 +112,7 @@ export function AddressesPanel() {
             <input type="checkbox" className="h-4 w-4 accent-ink" checked={form.is_default} onChange={(e) => setForm((f) => ({ ...f, is_default: e.target.checked }))} />
             Set as default delivery address
           </label>
-          <div className="flex gap-3 sm:col-span-2">
+          <div className="flex flex-wrap gap-3 sm:col-span-2">
             <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</button>
             <button type="button" className="btn-outline" onClick={() => setEditingId(null)}>Cancel</button>
           </div>
@@ -127,9 +127,9 @@ export function AddressesPanel() {
         addresses.length === 0 && editingId === null ?
         <EmptyState icon={MapPinIcon} title="No saved addresses" text="Save an address for faster checkout." /> :
 
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {addresses.map((a) =>
-          <li key={a.id} className={`flex flex-col rounded-3xl p-5 text-sm ${a.is_default ? 'border-2 border-ink' : 'border border-line'}`}>
+          <li key={a.id} className={`flex min-w-0 flex-col break-words rounded-3xl p-5 text-sm ${a.is_default ? 'border-2 border-ink' : 'border border-line'}`}>
                 <p className="font-semibold">
                   {a.recipient_name}
                   {a.is_default && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">Default</span>}

@@ -53,7 +53,7 @@ export function TrackOrder() {
   return (
     <>
       <PageHero title="Track" accent="Order" subtitle="Check where your ride is, any time." image={images.aboutHero} crumbs={[{ label: 'Track Order' }]} />
-      <div className="mx-auto grid max-w-site gap-10 px-4 py-12 md:px-6 lg:grid-cols-[380px_1fr]">
+      <div className="mx-auto grid max-w-site grid-cols-1 gap-10 px-4 py-12 md:px-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -76,7 +76,7 @@ export function TrackOrder() {
           </button>
         </form>
 
-        <div aria-live="polite">
+        <div className="min-w-0" aria-live="polite">
           {error && <p className="rounded-2xl bg-surface p-6 text-sm text-sale">{error}</p>}
           {!error && !result &&
           <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line p-8 text-center">
@@ -89,7 +89,7 @@ export function TrackOrder() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-xs text-muted">Order</p>
-                  <p className="font-mono text-lg font-semibold">{result.order_number}</p>
+                  <p className="break-all font-mono text-lg font-semibold">{result.order_number}</p>
                 </div>
                 <div className="flex gap-2">
                   <StatusBadge status={result.status} />
@@ -102,7 +102,7 @@ export function TrackOrder() {
               <dl className="mt-8 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div><dt className="text-muted">Estimated arrival</dt><dd className="font-semibold">{formatDate(result.estimated_arrival_date)}</dd></div>
                 <div><dt className="text-muted">Courier</dt><dd className="font-semibold">{result.courier_name ?? 'Assigned on dispatch'}</dd></div>
-                <div><dt className="text-muted">Tracking no.</dt><dd className="font-semibold">{result.tracking_number ?? '—'}</dd></div>
+                <div><dt className="text-muted">Tracking no.</dt><dd className="break-all font-semibold">{result.tracking_number ?? '—'}</dd></div>
                 <div><dt className="text-muted">Total · {humanize(result.payment_method)}</dt><dd className="font-semibold">{formatLKR(result.total_amount)}</dd></div>
               </dl>
               <button type="button" onClick={invoice} className="btn-outline mt-6">

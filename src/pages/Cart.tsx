@@ -40,8 +40,8 @@ export function Cart() {
           
           </div> :
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
-            <div>
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="min-w-0">
               <div className="rounded-2xl bg-surface p-4 text-sm">
                 <p className="flex items-center gap-2 font-medium">
                   <TruckIcon className="h-4 w-4" aria-hidden="true" />
@@ -58,25 +58,25 @@ export function Cart() {
                     <Link to={`/product/${item.product_slug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-surface sm:w-32">
                       {item.product_image && <img src={item.product_image} alt={item.product_name} className="h-full w-full object-contain p-2 mix-blend-multiply" />}
                     </Link>
-                    <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
                         <Link to={`/product/${item.product_slug}`} className="font-bold hover:underline">{item.product_name}</Link>
                         <VariantColorInfo variantName={item.variant_name} color={item.variant_color} colorHex={item.variant_color_hex} className="mt-0.5 text-sm" />
                         <p className="mt-1 text-sm text-muted">{formatLKR(item.unit_price)} each</p>
                       </div>
-                      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                      <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-4">
                         <p className="font-bold">{formatLKR(item.line_total)}</p>
                         <div className="flex items-center gap-2">
                           <div className="flex items-center rounded-full border border-line">
-                            <button type="button" className="p-2.5 disabled:opacity-40" onClick={() => update(item.id, item.quantity - 1)} aria-label={`Decrease quantity of ${item.product_name}`} disabled={item.quantity <= 1}>
+                            <button type="button" className="flex h-11 w-11 items-center justify-center disabled:opacity-40 sm:h-10 sm:w-10" onClick={() => update(item.id, item.quantity - 1)} aria-label={`Decrease quantity of ${item.product_name}`} disabled={item.quantity <= 1}>
                               <MinusIcon className="h-3.5 w-3.5" />
                             </button>
                             <span className="w-7 text-center text-sm font-semibold">{item.quantity}</span>
-                            <button type="button" className="p-2.5" onClick={() => update(item.id, item.quantity + 1)} aria-label={`Increase quantity of ${item.product_name}`}>
+                            <button type="button" className="flex h-11 w-11 items-center justify-center sm:h-10 sm:w-10" onClick={() => update(item.id, item.quantity + 1)} aria-label={`Increase quantity of ${item.product_name}`}>
                               <PlusIcon className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <button type="button" onClick={() => remove(item.id)} className="rounded-full p-2 text-muted hover:bg-surface hover:text-sale" aria-label={`Remove ${item.product_name}`}>
+                          <button type="button" onClick={() => remove(item.id)} className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-sale" aria-label={`Remove ${item.product_name}`}>
                             <Trash2Icon className="h-4 w-4" />
                           </button>
                         </div>
@@ -87,7 +87,7 @@ export function Cart() {
               </ul>
             </div>
 
-            <aside className="h-fit rounded-3xl bg-surface p-6 lg:sticky lg:top-24" aria-label="Order summary">
+            <aside className="h-fit min-w-0 rounded-3xl bg-surface p-6 lg:sticky lg:top-24" aria-label="Order summary">
               <h2 className="text-xl font-bold">Order Summary</h2>
               <dl className="mt-5 space-y-3 text-sm">
                 <div className="flex justify-between">

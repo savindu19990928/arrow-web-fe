@@ -41,8 +41,8 @@ export function OrderDetail() {
         <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" /> All orders
       </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 id="od-h" className="font-mono text-xl font-semibold">{order.order_number}</h2>
+        <div className="min-w-0">
+          <h2 id="od-h" className="break-all font-mono text-lg font-semibold sm:text-xl">{order.order_number}</h2>
           <p className="text-sm text-muted">Placed {formatDate(order.placed_at, true)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -66,18 +66,18 @@ export function OrderDetail() {
         </div>
       }
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[1fr_280px]">
-        <div>
+      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">
           <h3 className="font-semibold">Items</h3>
           <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
             {order.items.map((i) =>
             <li key={i.id} className="flex justify-between gap-4 py-3">
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium">{i.product_name} × {i.quantity}</p>
                   <VariantColorInfo variantName={i.variant_name} color={i.variant_color} colorHex={i.variant_color_hex} />
                   {i.warranty_snapshot && <p className="text-xs text-muted">Warranty: {i.warranty_snapshot}</p>}
                 </div>
-                <p className="font-semibold">{formatLKR(i.total_price)}</p>
+                <p className="shrink-0 font-semibold">{formatLKR(i.total_price)}</p>
               </li>
             )}
           </ul>
@@ -88,11 +88,11 @@ export function OrderDetail() {
             <div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total</dt><dd>{formatLKR(order.total_amount)}</dd></div>
           </dl>
         </div>
-        <dl className="h-fit space-y-4 rounded-2xl bg-surface p-5 text-sm">
+        <dl className="h-fit min-w-0 space-y-4 rounded-2xl bg-surface p-5 text-sm">
           <div><dt className="text-muted">Payment</dt><dd className="mt-1 flex flex-wrap items-center gap-2 font-medium">{humanize(order.payment_method)} <StatusBadge status={order.payment_status} /></dd></div>
-          <div><dt className="text-muted">Delivery address</dt><dd className="mt-1 font-medium">{order.shipping_recipient_name}<br />{order.shipping_address_line1}{order.shipping_address_line2 ? `, ${order.shipping_address_line2}` : ''}<br />{order.shipping_city} {order.shipping_postal_code}<br />{order.shipping_phone}</dd></div>
+          <div><dt className="text-muted">Delivery address</dt><dd className="mt-1 break-words font-medium">{order.shipping_recipient_name}<br />{order.shipping_address_line1}{order.shipping_address_line2 ? `, ${order.shipping_address_line2}` : ''}<br />{order.shipping_city} {order.shipping_postal_code}<br />{order.shipping_phone}</dd></div>
           <div><dt className="text-muted">Estimated arrival</dt><dd className="mt-1 font-medium">{formatDate(order.estimated_arrival_date)}</dd></div>
-          {order.tracking_number && <div><dt className="text-muted">Courier</dt><dd className="mt-1 font-medium">{order.courier_name} · {order.tracking_number}</dd></div>}
+          {order.tracking_number && <div><dt className="text-muted">Courier</dt><dd className="mt-1 break-all font-medium">{order.courier_name} · {order.tracking_number}</dd></div>}
         </dl>
       </div>
 

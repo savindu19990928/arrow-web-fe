@@ -166,9 +166,9 @@ export function Shop() {
       <form onSubmit={applyPrice}>
         <h3 className="text-sm font-semibold">Price (LKR)</h3>
         <div className="mt-3 flex items-center gap-2">
-          <input className="input" inputMode="numeric" placeholder="Min" value={minPrice} onChange={(e) => setMinPrice(e.target.value.replace(/\D/g, ''))} aria-label="Minimum price" />
-          <span className="text-muted">–</span>
-          <input className="input" inputMode="numeric" placeholder="Max" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value.replace(/\D/g, ''))} aria-label="Maximum price" />
+          <input className="input min-w-0 flex-1" inputMode="numeric" placeholder="Min" value={minPrice} onChange={(e) => setMinPrice(e.target.value.replace(/\D/g, ''))} aria-label="Minimum price" />
+          <span className="shrink-0 text-muted">–</span>
+          <input className="input min-w-0 flex-1" inputMode="numeric" placeholder="Max" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value.replace(/\D/g, ''))} aria-label="Maximum price" />
         </div>
         <button type="submit" className="btn-outline mt-3 w-full">Apply</button>
       </form>
@@ -219,10 +219,10 @@ export function Shop() {
         </form>
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="Filters">{filters}</aside>
 
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => setFiltersOpen(true)} className="btn-outline lg:hidden">
@@ -279,14 +279,14 @@ export function Shop() {
           </div>
 
           {pages > 1 &&
-          <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
+          <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
             <button
               key={n}
               type="button"
               onClick={() => setParam('page', String(n))}
               aria-current={n === page ? 'page' : undefined}
-              className={`h-10 w-10 rounded-full text-sm font-semibold ${n === page ? 'bg-ink text-white' : 'hover:bg-surface'}`}>
+              className={`h-10 w-10 shrink-0 rounded-full text-sm font-semibold ${n === page ? 'bg-ink text-white' : 'hover:bg-surface'}`}>
               
                   {n}
                 </button>

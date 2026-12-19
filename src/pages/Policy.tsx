@@ -41,8 +41,8 @@ export function Policy({ slug }: {slug: PolicyDoc['slug'];}) {
   return (
     <>
       <PageHero title={policy.title} subtitle={policy.summary} crumbs={[{ label: policy.title }]} />
-      <div className="mx-auto grid max-w-site gap-12 px-4 py-12 md:px-6 lg:grid-cols-[260px_1fr]">
-        <aside className="lg:sticky lg:top-24 lg:h-fit">
+      <div className="mx-auto grid max-w-site grid-cols-1 gap-12 px-4 py-12 md:px-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:h-fit">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">On this page</p>
           <ol className="mt-3 space-y-1.5 text-sm">
             {policy.sections.map((s, i) =>
@@ -61,7 +61,7 @@ export function Policy({ slug }: {slug: PolicyDoc['slug'];}) {
           </div>
         </aside>
 
-        <article className="max-w-3xl">
+        <article className="min-w-0 max-w-3xl break-words">
           <p className="text-sm text-muted">Last updated: {policiesLastUpdated} · Arrow Ventures · www.arrowventures.lk</p>
           {policy.sections.map((s, i) =>
           <section key={s.id} id={s.id} className="scroll-mt-28 border-b border-line py-8 last:border-0">

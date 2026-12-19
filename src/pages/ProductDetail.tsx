@@ -320,11 +320,11 @@ export function ProductDetail() {
           <div className="mt-5 flex items-center gap-4">
             <span className="text-sm font-medium">Quantity:</span>
             <div className="flex items-center rounded-md border border-line">
-              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3 py-1.5" aria-label="Decrease quantity">
+              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-11 w-11 items-center justify-center sm:h-10 sm:w-10" aria-label="Decrease quantity">
                 <MinusIcon className="h-3.5 w-3.5" />
               </button>
               <span className="w-8 text-center text-sm font-medium" aria-live="polite">{qty}</span>
-              <button type="button" onClick={() => setQty((q) => Math.min(stock || 1, q + 1))} className="px-3 py-1.5" aria-label="Increase quantity">
+              <button type="button" onClick={() => setQty((q) => Math.min(stock || 1, q + 1))} className="flex h-11 w-11 items-center justify-center sm:h-10 sm:w-10" aria-label="Increase quantity">
                 <PlusIcon className="h-3.5 w-3.5" />
               </button>
             </div>

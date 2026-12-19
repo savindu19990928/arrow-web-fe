@@ -54,21 +54,21 @@ export function AdminReports() {
   return (
     <div>
       <div className="flex flex-wrap items-end gap-3">
-        <div>
+        <div className="w-full sm:w-auto">
           <label htmlFor="rp-type" className="label">Report</label>
           <select id="rp-type" className="input" value={slug} onChange={(e) => setSlug(e.target.value)}>
             {reports.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
           </select>
         </div>
-        <div>
+        <div className="w-full sm:w-auto">
           <label htmlFor="rp-from" className="label">From</label>
           <input id="rp-from" type="date" className="input" value={range.start_date} max={range.end_date} onChange={(e) => setRange((r) => ({ ...r, start_date: e.target.value }))} />
         </div>
-        <div>
+        <div className="w-full sm:w-auto">
           <label htmlFor="rp-to" className="label">To</label>
           <input id="rp-to" type="date" className="input" value={range.end_date} min={range.start_date} onChange={(e) => setRange((r) => ({ ...r, end_date: e.target.value }))} />
         </div>
-        <button type="button" onClick={exportCsv} className="btn-outline" disabled={!data}>
+        <button type="button" onClick={exportCsv} className="btn-outline w-full sm:w-auto" disabled={!data}>
           <DownloadIcon className="h-4 w-4" aria-hidden="true" /> Export CSV
         </button>
       </div>
@@ -84,9 +84,9 @@ export function AdminReports() {
             {data.summary &&
           <dl className="grid gap-x-10 gap-y-6 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
                 {Object.entries(data.summary).map(([k, v], i) =>
-            <div key={k} className={i === 0 ? 'lg:col-span-1' : ''}>
+            <div key={k} className={`min-w-0 ${i === 0 ? 'lg:col-span-1' : ''}`}>
                     <dt className="text-xs text-muted">{humanize(k)}</dt>
-                    <dd className={`mt-1 font-display font-bold ${i === 0 ? 'text-3xl' : 'text-2xl'}`}>{cell(k, v)}</dd>
+                    <dd className={`mt-1 break-words font-display font-bold ${i === 0 ? 'text-3xl' : 'text-2xl'}`}>{cell(k, v)}</dd>
                   </div>
             )}
               </dl>

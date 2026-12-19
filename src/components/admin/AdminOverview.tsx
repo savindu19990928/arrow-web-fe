@@ -40,17 +40,17 @@ export function AdminOverview() {
     hint: 'At or below threshold'
   }];
   return <div className="space-y-10">
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-3xl bg-ink p-6 text-white md:p-8" aria-label="Revenue">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-3xl bg-ink p-6 text-white md:p-8" aria-label="Revenue">
           <p className="text-sm text-white/75">Month-to-date revenue</p>
-          <p className="headline mt-2 text-4xl md:text-6xl">{formatLKR(data.month_to_date_revenue)}</p>
+          <p className="headline mt-2 break-words text-3xl sm:text-4xl md:text-6xl">{formatLKR(data.month_to_date_revenue)}</p>
           <p className="mt-6 text-sm text-white/75">Today</p>
-          <p className="text-2xl font-semibold">{formatLKR(data.today_revenue)}</p>
+          <p className="break-words text-xl font-semibold sm:text-2xl">{formatLKR(data.today_revenue)}</p>
           <Link to="/admin/reports" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-white/90">
             Open reports <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>
-        <section aria-label="Needs attention">
+        <section className="min-w-0" aria-label="Needs attention">
           <h2 className="text-sm font-semibold text-muted">Needs attention</h2>
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {actions.map((a) => <li key={a.label}>
@@ -76,11 +76,13 @@ export function AdminOverview() {
           const Icon = alertIcons[a.notification_type] ?? BellIcon;
           return <li key={a.id} className="flex items-start gap-3 py-4">
                   <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${a.is_read ? 'text-muted' : 'text-ink'}`} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-sm ${a.is_read ? 'font-medium' : 'font-semibold'}`}>{a.title}</p>
-                    <p className="text-sm text-muted">{a.message}</p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className={`break-words text-sm ${a.is_read ? 'font-medium' : 'font-semibold'}`}>{a.title}</p>
+                      <p className="break-words text-sm text-muted">{a.message}</p>
+                    </div>
+                    <p className="shrink-0 text-xs text-muted">{formatDate(a.created_at, true)}</p>
                   </div>
-                  <p className="shrink-0 text-xs text-muted">{formatDate(a.created_at, true)}</p>
                 </li>;
         })}
           </ul>}

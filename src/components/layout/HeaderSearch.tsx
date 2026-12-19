@@ -55,9 +55,9 @@ export function HeaderSearch({ onClose }: HeaderSearchProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6, pointerEvents: 'none' }}
       transition={{ duration: 0.18, ease }}
-      className="absolute inset-x-0 top-full border-b border-line bg-white text-ink shadow-[0_16px_32px_rgba(0,0,0,0.08)]">
+      className="absolute inset-x-0 top-full max-h-[calc(100svh-3.5rem)] overflow-y-auto border-b border-line bg-white text-ink shadow-[0_16px_32px_rgba(0,0,0,0.08)]">
       
-      <form onSubmit={submit} className="mx-auto flex max-w-site items-center gap-3 px-4 py-3 md:px-6" role="search">
+      <form onSubmit={submit} className="mx-auto flex max-w-site items-center gap-2 px-4 py-3 sm:gap-3 md:px-6" role="search">
         {loading ?
         <Loader2Icon className="h-5 w-5 shrink-0 animate-spin text-muted" aria-hidden="true" /> :
 
@@ -82,7 +82,7 @@ export function HeaderSearch({ onClose }: HeaderSearchProps) {
             <XIcon className="h-4 w-4" />
           </button>
         }
-        <button type="button" onClick={onClose} className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-muted hover:bg-surface hover:text-ink sm:block">
+        <button type="button" onClick={onClose} className="shrink-0 rounded-full px-2.5 py-1.5 text-sm font-semibold text-muted hover:bg-surface hover:text-ink sm:px-3">
           Close
         </button>
       </form>

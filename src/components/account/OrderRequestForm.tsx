@@ -78,7 +78,7 @@ export function OrderRequestForm({ order, kind, onDone, onCancel }: OrderRequest
         <label htmlFor="rq-reason" className="label">Reason *</label>
         <textarea id="rq-reason" className="input min-h-[90px]" required value={reason} onChange={(e) => setReason(e.target.value)} />
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Submitting…' : 'Submit request'}</button>
         <button type="button" className="btn-outline" onClick={onCancel}>Back</button>
       </div>

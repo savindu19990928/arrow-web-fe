@@ -53,8 +53,8 @@ export function AdminVerifications() {
   if (!current) return <EmptyState icon={CheckCircle2Icon} title="Queue is clear" text="No bank transfer slips are waiting for verification." />;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
-      <section aria-labelledby="vq-h">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <section className="min-w-0" aria-labelledby="vq-h">
         <h2 id="vq-h" className="text-sm font-semibold text-muted">{data?.count ?? queue.length} awaiting verification · oldest first</h2>
         <ul className="mt-3 divide-y divide-line border-y border-line">
           {queue.map((p) =>
@@ -65,8 +65,8 @@ export function AdminVerifications() {
               aria-current={current.id === p.id}
               className={`w-full px-3 py-4 text-left text-sm transition-colors duration-150 ${current.id === p.id ? 'bg-surface' : 'hover:bg-surface/60'}`}>
               
-                <p className="font-mono font-semibold">{p.order_number}</p>
-                <p className="mt-0.5 flex justify-between text-xs text-muted">
+                <p className="break-all font-mono font-semibold">{p.order_number}</p>
+                <p className="mt-0.5 flex flex-wrap justify-between gap-2 text-xs text-muted">
                   <span>{p.bank_name ?? 'Bank'} · {p.customer_bank_reference ?? '—'}</span>
                   <span className="font-semibold text-ink">{formatLKR(p.amount)}</span>
                 </p>
@@ -76,18 +76,18 @@ export function AdminVerifications() {
         </ul>
       </section>
 
-      <section className="rounded-3xl border border-line p-5 md:p-8" aria-labelledby="vd-h">
+      <section className="min-w-0 rounded-3xl border border-line p-5 md:p-8" aria-labelledby="vd-h">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="vd-h" className="font-mono text-xl font-bold">{current.order_number}</h2>
+          <div className="min-w-0">
+            <h2 id="vd-h" className="break-all font-mono text-lg font-bold sm:text-xl">{current.order_number}</h2>
             <p className="text-sm text-muted">Submitted {current.bank_transfer_submitted_at ? formatDate(current.bank_transfer_submitted_at, true) : '—'}</p>
           </div>
-          <p className="text-3xl font-extrabold tracking-tight">{formatLKR(current.amount)}</p>
+          <p className="break-words text-2xl font-extrabold tracking-tight sm:text-3xl">{formatLKR(current.amount)}</p>
         </div>
 
         <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-3">
           <div><dt className="text-muted">Bank</dt><dd className="font-semibold">{current.bank_name ?? '—'}</dd></div>
-          <div><dt className="text-muted">Customer reference</dt><dd className="font-mono font-semibold">{current.customer_bank_reference ?? '—'}</dd></div>
+          <div><dt className="text-muted">Customer reference</dt><dd className="break-all font-mono font-semibold">{current.customer_bank_reference ?? '—'}</dd></div>
           <div><dt className="text-muted">Deposit date</dt><dd className="font-semibold">{current.deposit_date ? formatDate(current.deposit_date) : '—'}</dd></div>
         </dl>
 

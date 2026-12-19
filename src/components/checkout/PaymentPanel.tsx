@@ -163,7 +163,7 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
       <section className="rounded-2xl border border-line p-6" aria-labelledby="bank-h">
         <h2 id="bank-h" className="font-display text-2xl font-semibold">Complete your bank transfer</h2>
         <p className="mt-1 text-sm text-muted">
-          Transfer exactly <strong className="text-ink">{formatLKR(amount)}</strong> and use <strong className="font-mono text-ink">{orderNumber}</strong> as the reference.
+          Transfer exactly <strong className="text-ink">{formatLKR(amount)}</strong> and use <strong className="break-all font-mono text-ink">{orderNumber}</strong> as the reference.
         </p>
         {!bank ?
         <p className="mt-4 flex items-center gap-2 text-sm text-muted"><Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />Loading bank details…</p> :
@@ -173,9 +173,9 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
           <div key={b.account_number} className="rounded-xl bg-surface p-4 text-sm">
                 <p className="font-semibold">{b.bank_name}</p>
                 <p className="text-muted">{b.account_name} · {b.branch}</p>
-                <button type="button" onClick={() => copy(b.account_number)} className="mt-2 flex items-center gap-2 font-mono text-base font-semibold">
+                <button type="button" onClick={() => copy(b.account_number)} className="mt-2 flex max-w-full items-center gap-2 break-all text-left font-mono text-base font-semibold">
                   {b.account_number}
-                  {copied === b.account_number ? <CheckIcon className="h-4 w-4 text-eco" aria-label="Copied" /> : <CopyIcon className="h-4 w-4 text-muted" aria-label="Copy account number" />}
+                  {copied === b.account_number ? <CheckIcon className="h-4 w-4 shrink-0 text-eco" aria-label="Copied" /> : <CopyIcon className="h-4 w-4 shrink-0 text-muted" aria-label="Copy account number" />}
                 </button>
                 <p className="text-xs text-muted">SWIFT {b.swift_code}</p>
               </div>
@@ -199,10 +199,10 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
           </div>
           <label htmlFor="slip-file" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line p-4 text-sm hover:border-ink sm:col-span-3">
             <UploadIcon className="h-5 w-5" aria-hidden="true" />
-            <span className="flex-1">{slip.file ? slip.file.name : 'Choose slip image or PDF (.jpg, .png, .pdf)'}</span>
+            <span className="min-w-0 flex-1 break-words">{slip.file ? slip.file.name : 'Choose slip image or PDF (.jpg, .png, .pdf)'}</span>
             <input id="slip-file" type="file" accept=".jpg,.jpeg,.png,.pdf" className="sr-only" onChange={(e) => setSlip((s) => ({ ...s, file: e.target.files?.[0] ?? null }))} />
           </label>
-          <button type="submit" className="btn-primary sm:col-span-3 sm:w-fit" disabled={sending}>
+          <button type="submit" className="btn-primary w-full !whitespace-normal text-center sm:col-span-3 sm:w-fit" disabled={sending}>
             {sending ? 'Submitting…' : 'Submit slip for verification'}
           </button>
         </form>

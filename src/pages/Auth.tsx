@@ -37,7 +37,7 @@ export function Auth({ mode }: {mode: 'login' | 'register';}) {
   };
 
   return (
-    <div className="grid min-h-[calc(100vh-108px)] lg:grid-cols-2">
+    <div className="grid min-h-[calc(100svh-3.5rem)] grid-cols-1 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         <img src={images.commuter} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
@@ -49,7 +49,7 @@ export function Auth({ mode }: {mode: 'login' | 'register';}) {
 
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <h1 className="headline text-5xl">{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
+          <h1 className="headline text-3xl sm:text-5xl">{mode === 'login' ? 'Sign in' : 'Create account'}</h1>
           <p className="mt-2 text-sm text-muted">
             {mode === 'login' ? 'New to Arrow Ventures? ' : 'Already have an account? '}
             <Link to={`${mode === 'login' ? '/register' : '/login'}${params.toString() ? `?${params}` : ''}`} className="font-semibold text-ink underline underline-offset-2">

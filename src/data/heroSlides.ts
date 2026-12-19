@@ -1,6 +1,6 @@
 /**
  * Home hero carousel — Tenways-style: light lead line, bold model line, offer line, bike thumbnail switcher.
- * A slide with `video` plays it muted + looped, using `image` as the poster while it loads.
+ * A slide with `video` plays muted to completion before advancing, using `image` as the poster while it loads.
  */
 export type HeroSlide = {
   id: string;

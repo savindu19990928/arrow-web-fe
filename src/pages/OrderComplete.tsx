@@ -39,13 +39,13 @@ export function OrderComplete() {
 
   return (
     <div className="mx-auto max-w-site px-4 py-12 md:px-6">
-      <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
-        <div>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
           <CircleCheckBigIcon className="h-10 w-10 text-eco" aria-hidden="true" />
-          <h1 className="headline mt-4 text-5xl">Order placed</h1>
+          <h1 className="headline mt-4 text-3xl sm:text-5xl">Order placed</h1>
           <p className="mt-3 text-ink-700">
             Thank you, {order.customer_name.split(' ')[0]}. Your order number is{' '}
-            <strong className="font-mono">{order.order_number}</strong>. Keep it handy to track your delivery.
+            <strong className="break-all font-mono">{order.order_number}</strong>. Keep it handy to track your delivery.
           </p>
           <div className="mt-8">
             <PaymentPanel
@@ -58,12 +58,12 @@ export function OrderComplete() {
           </div>
         </div>
 
-        <aside className="h-fit rounded-2xl bg-surface p-6" aria-label="Order details">
+        <aside className="h-fit min-w-0 rounded-2xl bg-surface p-6" aria-label="Order details">
           <h2 className="font-display text-xl font-semibold">Order details</h2>
           <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-muted">Payment</dt><dd>{humanize(order.payment_method)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Estimated arrival</dt><dd>{formatDate(order.estimated_arrival_date)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Deliver to</dt><dd className="text-right">{order.shipping_recipient_name}<br />{order.shipping_city}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Payment</dt><dd className="break-words text-right">{humanize(order.payment_method)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Estimated arrival</dt><dd className="break-words text-right">{formatDate(order.estimated_arrival_date)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Deliver to</dt><dd className="break-words text-right">{order.shipping_recipient_name}<br />{order.shipping_city}</dd></div>
           </dl>
           <ul className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
             {order.items.map((i) =>

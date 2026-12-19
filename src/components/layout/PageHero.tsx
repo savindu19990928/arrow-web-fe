@@ -34,7 +34,7 @@ export function PageHero({ title, accent, subtitle, image, crumbs = [] }: PageHe
 
       }
       <div className="mx-auto flex min-h-[340px] max-w-site flex-col justify-end px-4 pb-10 pt-16 md:min-h-[420px] md:px-6 md:pb-14">
-        <motion.nav {...line(0)} aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/85">
+        <motion.nav {...line(0)} aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-white/85">
           <Link to="/" className="hover:text-white">
             Home
           </Link>

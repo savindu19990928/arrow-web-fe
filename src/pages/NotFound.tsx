@@ -7,7 +7,7 @@ export function NotFound() {
       <p className="headline text-8xl">404</p>
       <h1 className="mt-4 font-display text-2xl font-semibold">This road doesn't go anywhere</h1>
       <p className="mt-2 text-muted">The page you're looking for has moved or doesn't exist.</p>
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link to="/" className="btn-primary">Back home</Link>
         <Link to="/shop" className="btn-outline">Shop e-cycles</Link>
       </div>

@@ -185,8 +185,8 @@ export function Checkout() {
   return (
     <div className="mx-auto max-w-site px-4 py-10 md:px-6">
       <h1 className="headline text-5xl md:text-6xl">Checkout</h1>
-      <form onSubmit={placeOrder} className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
-        <div className="space-y-10">
+      <form onSubmit={placeOrder} className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="min-w-0 space-y-10">
           <section aria-labelledby="contact-h">
             <div className="flex items-baseline justify-between">
               <h2 id="contact-h" className="font-display text-2xl font-semibold">Contact</h2>
@@ -280,7 +280,7 @@ export function Checkout() {
           </section>
         </div>
 
-        <aside className="h-fit rounded-2xl bg-surface p-6 lg:sticky lg:top-24" aria-label="Order summary">
+        <aside className="h-fit min-w-0 rounded-2xl bg-surface p-6 lg:sticky lg:top-24" aria-label="Order summary">
           <h2 className="font-display text-xl font-semibold">Order Summary</h2>
           <ul className="mt-4 space-y-3">
             {cart.items.map((i) =>
@@ -289,11 +289,11 @@ export function Checkout() {
                   <img src={i.product_image ?? ''} alt="" className="h-full w-full object-cover mix-blend-multiply" />
                   <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">{i.quantity}</span>
                 </span>
-                <span className="flex-1 text-sm">
+                <span className="min-w-0 flex-1 text-sm">
                   <span className="block font-medium leading-snug">{i.product_name}</span>
                   <VariantColorInfo variantName={i.variant_name} color={i.variant_color} colorHex={i.variant_color_hex} />
                 </span>
-                <span className="text-sm font-semibold">{formatLKR(i.line_total)}</span>
+                <span className="shrink-0 text-sm font-semibold">{formatLKR(i.line_total)}</span>
               </li>
             )}
           </ul>
@@ -307,11 +307,11 @@ export function Checkout() {
               </div> :
 
             <div className="flex gap-2">
-                <div className="relative flex-1">
+                <div className="relative min-w-0 flex-1">
                   <TagIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
                   <input id="coupon" className="input pl-9 uppercase" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="ARROW10" />
                 </div>
-                <button type="button" onClick={applyCoupon} className="btn-outline" disabled={checkingCoupon}>
+                <button type="button" onClick={applyCoupon} className="btn-outline shrink-0" disabled={checkingCoupon}>
                   {checkingCoupon ? <Loader2Icon className="h-4 w-4 animate-spin" /> : 'Apply'}
                 </button>
               </div>
@@ -331,7 +331,7 @@ export function Checkout() {
               I agree to the <Link to="/terms-and-conditions" className="underline" target="_blank">Terms & Conditions</Link> and <Link to="/refund-policy" className="underline" target="_blank">Refund Policy</Link>.
             </span>
           </label>
-          <button type="submit" className="btn-primary mt-5 w-full" disabled={placing}>
+          <button type="submit" className="btn-primary mt-5 w-full !whitespace-normal !px-4 text-center" disabled={placing}>
             {placing ? <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LockIcon className="h-4 w-4" aria-hidden="true" />}
             {placing ? 'Placing order…' : `Place Order · ${formatLKR(total)}`}
           </button>

@@ -65,8 +65,8 @@ export function AdminCancellations() {
   const returns = data?.returns_by_status as StatusCount[] | undefined ?? [];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-      <section aria-labelledby="cr-h">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <section className="min-w-0" aria-labelledby="cr-h">
         <h2 id="cr-h" className="text-xl font-bold">This period</h2>
         {loading ?
         <Spinner /> :
@@ -74,10 +74,10 @@ export function AdminCancellations() {
         <ErrorState message={error} onRetry={reload} /> :
 
         <>
-            <dl className="mt-4 grid grid-cols-3 gap-4 border-y border-line py-5">
-              <div><dt className="text-xs text-muted">Cancellation requests</dt><dd className="text-3xl font-extrabold">{String(summary.total_cancellation_requests ?? 0)}</dd></div>
-              <div><dt className="text-xs text-muted">Return / refund requests</dt><dd className="text-3xl font-extrabold">{String(summary.total_return_refund_requests ?? 0)}</dd></div>
-              <div><dt className="text-xs text-muted">Refunded</dt><dd className="text-xl font-extrabold">{formatLKR(Number(summary.total_completed_refund_amount ?? 0))}</dd></div>
+            <dl className="mt-4 grid grid-cols-1 gap-4 border-y border-line py-5 sm:grid-cols-3">
+              <div><dt className="text-xs text-muted">Cancellation requests</dt><dd className="break-words text-3xl font-extrabold">{String(summary.total_cancellation_requests ?? 0)}</dd></div>
+              <div><dt className="text-xs text-muted">Return / refund requests</dt><dd className="break-words text-3xl font-extrabold">{String(summary.total_return_refund_requests ?? 0)}</dd></div>
+              <div><dt className="text-xs text-muted">Refunded</dt><dd className="break-words text-xl font-extrabold">{formatLKR(Number(summary.total_completed_refund_amount ?? 0))}</dd></div>
             </dl>
             <div className="mt-5 grid gap-6 sm:grid-cols-2">
               {[{ label: 'Cancellations', rows: cancellations }, { label: 'Returns', rows: returns }].map((g) =>
@@ -112,14 +112,14 @@ export function AdminCancellations() {
         }
       </section>
 
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <section className="rounded-3xl bg-surface p-6" aria-labelledby="cx-h">
           <h2 id="cx-h" className="text-lg font-bold">Cancellation request</h2>
           <p className="mt-1 text-xs text-muted">Approving cancels the order and returns reserved stock.</p>
           <div className="mt-4 grid gap-3">
             <input className="input" inputMode="numeric" placeholder="Request ID" value={cancelForm.id} onChange={(e) => setCancelForm((f) => ({ ...f, id: e.target.value.replace(/\D/g, '') }))} aria-label="Cancellation request ID" />
             <input className="input" placeholder="Note (required to reject)" value={cancelForm.note} onChange={(e) => setCancelForm((f) => ({ ...f, note: e.target.value }))} aria-label="Admin note" />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-primary" disabled={busy} onClick={() => decideCancel('approve')}>Approve</button>
               <button type="button" className="btn-outline" disabled={busy} onClick={() => decideCancel('reject')}>Reject</button>
             </div>

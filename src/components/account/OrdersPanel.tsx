@@ -28,17 +28,17 @@ export function OrdersPanel() {
         <ul className="divide-y divide-line border-y border-line">
             {orders.map((o) =>
           <li key={o.id}>
-                <Link to={`/account/orders/${o.id}`} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 hover:bg-surface/60 sm:px-2">
-                  <div className="min-w-[180px] flex-1">
-                    <p className="font-mono text-sm font-semibold">{o.order_number}</p>
+                <Link to={`/account/orders/${o.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 hover:bg-surface/60 sm:flex-nowrap sm:gap-x-6 sm:px-2">
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p className="break-all font-mono text-sm font-semibold">{o.order_number}</p>
                     <p className="text-xs text-muted">{formatDate(o.placed_at)} · {o.items_count} item{o.items_count === 1 ? '' : 's'}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <StatusBadge status={o.status} />
                     <StatusBadge status={o.payment_status} />
                   </div>
-                  <p className="w-28 text-right font-semibold">{formatLKR(o.total_amount)}</p>
-                  <ChevronRightIcon className="h-4 w-4 text-muted" aria-hidden="true" />
+                  <p className="shrink-0 text-right font-semibold sm:min-w-[7rem]">{formatLKR(o.total_amount)}</p>
+                  <ChevronRightIcon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 </Link>
               </li>
           )}

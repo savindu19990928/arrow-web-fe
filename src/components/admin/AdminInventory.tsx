@@ -39,11 +39,11 @@ export function AdminInventory() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-      <section aria-labelledby="inv-h">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="min-w-0" aria-labelledby="inv-h">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="inv-h" className="font-display text-xl font-semibold">Stock levels</h2>
-          <div className="flex gap-1 rounded-full bg-surface p-1 text-xs font-semibold" role="group" aria-label="Filter stock">
+          <div className="flex flex-wrap gap-1 rounded-2xl bg-surface p-1 text-xs font-semibold sm:rounded-full" role="group" aria-label="Filter stock">
             {(['all', 'low', 'out'] as const).map((f) =>
             <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} className={`rounded-full px-3 py-1.5 ${filter === f ? 'bg-ink text-white' : ''}`}>
                 {f === 'all' ? 'All' : f === 'low' ? 'Low stock' : 'Out of stock'}
@@ -57,7 +57,8 @@ export function AdminInventory() {
           error ?
           <ErrorState message={error} onRetry={reload} /> :
 
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-sm">
               <thead>
                 <tr className="border-b border-ink text-left">
                   <th scope="col" className="py-3 font-semibold">Product</th>
@@ -83,16 +84,17 @@ export function AdminInventory() {
               )}
               </tbody>
             </table>
+          </div>
           }
         </div>
       </section>
 
-      <form onSubmit={submit} className="h-fit space-y-4 rounded-2xl bg-surface p-6 lg:sticky lg:top-24">
+      <form onSubmit={submit} className="h-fit min-w-0 space-y-4 rounded-2xl bg-surface p-6 lg:sticky lg:top-24">
         <h2 className="font-display text-xl font-semibold">Adjust stock</h2>
         {adjusting ?
         <>
             <p className="text-sm">{adjusting.name} <span className="text-muted">· currently {adjusting.stock_quantity}</span></p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="adj-type" className="label">Movement</label>
                 <select id="adj-type" className="input" value={form.movement_type} onChange={(e) => setForm((f) => ({ ...f, movement_type: e.target.value }))}>
@@ -108,7 +110,7 @@ export function AdminInventory() {
               <label htmlFor="adj-reason" className="label">Reason</label>
               <input id="adj-reason" className="input" required placeholder="Container shipment batch #…" value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="submit" className="btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save adjustment'}</button>
               <button type="button" className="btn-outline" onClick={() => setAdjusting(null)}>Cancel</button>
             </div>

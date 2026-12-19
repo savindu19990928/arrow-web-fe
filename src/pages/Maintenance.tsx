@@ -24,7 +24,7 @@ export function Maintenance() {
         crumbs={[{ label: 'Maintenance & Repairs' }]} />
       
 
-      <nav aria-label="On this page" className="sticky top-[72px] z-30 border-b border-line bg-white/95 backdrop-blur">
+      <nav aria-label="On this page" className="sticky top-14 z-30 border-b border-line bg-white/95 backdrop-blur">
         <div className="no-scrollbar mx-auto flex max-w-site items-center gap-1 overflow-x-auto px-4 py-2 md:px-6">
           {sections.map((s) =>
           <a
@@ -43,8 +43,8 @@ export function Maintenance() {
 
       {/* Repairs */}
       <section id="repairs" className="mx-auto max-w-site scroll-mt-36 px-4 py-14 md:px-6 md:py-16" aria-labelledby="rp-h">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:items-start">
-          <div>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start">
+          <div className="min-w-0">
             <p className="eyebrow">Repairs</p>
             <h2 id="rp-h" className="headline mt-2 text-4xl md:text-5xl">We Fix It Right</h2>
             <p className="mt-4 max-w-md leading-relaxed text-ink-700">
@@ -75,7 +75,7 @@ export function Maintenance() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white">
             <div className="flex items-center justify-between gap-4 bg-ink px-5 py-4 text-white">
               <h3 className="font-display text-lg font-semibold">Common repairs</h3>
               <span className="text-xs text-white/70">Labour estimates</span>
