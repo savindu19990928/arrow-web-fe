@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DownloadIcon, Loader2Icon, PackageSearchIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { formatDate, formatLKR, humanize } from '../utils/format';
 import { PageHero } from '../components/layout/PageHero';
 import { OrderTimeline } from '../components/orders/OrderTimeline';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { PaymentPanel } from '../components/checkout/PaymentPanel';
 import { images } from '../data/site';
 import type { TrackResult } from '../types/api';
 
@@ -34,7 +35,9 @@ export function TrackOrder() {
   };
 
   useEffect(() => {
-    if (params.get('order_number') && params.get('contact')) track(params.get('order_number')!, params.get('contact')!);
+    const num = params.get('order_number');
+    const c = params.get('contact');
+    if (num && c) track(num, c);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -105,6 +108,17 @@ export function TrackOrder() {
               <button type="button" onClick={invoice} className="btn-outline mt-6">
                 <DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download invoice
               </button>
+              {(result.payment_status === 'PENDING' || result.payment_status === 'FAILED') && result.status !== 'CANCELLED' &&
+              <div className="mt-6">
+                  <PaymentPanel
+                    orderNumber={result.order_number}
+                    method={result.payment_method}
+                    amount={result.total_amount}
+                    contact={contact.trim()}
+                    onPaid={() => track()}
+                  />
+                </div>
+              }
             </div>
           }
         </div>

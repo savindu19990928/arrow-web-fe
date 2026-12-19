@@ -9,11 +9,17 @@ interface ProductGalleryProps {
   product: ProductDetail;
   mode: 'photos' | '3d';
   onModeChange: (m: 'photos' | '3d') => void;
+  variantImage?: string | null;
+  variantLabel?: string | null;
 }
 
-export function ProductGallery({ product, mode, onModeChange }: ProductGalleryProps) {
-  const images = [...(product.images ?? [])].sort((a, b) => a.display_order - b.display_order);
+export function ProductGallery({ product, mode, onModeChange, variantImage, variantLabel }: ProductGalleryProps) {
+  const images = useMemo(
+    () => [...(product.images ?? [])].sort((a, b) => a.display_order - b.display_order),
+    [product.images]
+  );
   const [active, setActive] = useState(0);
+  const [overrideImage, setOverrideImage] = useState<string | null>(null);
   const [viewer, setViewer] = useState<Viewer3D | null>(product.viewer_3d);
   const stageRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
@@ -68,8 +74,25 @@ export function ProductGallery({ product, mode, onModeChange }: ProductGalleryPr
 
   useEffect(() => {
     setActive(0);
+    setOverrideImage(null);
     setViewer(product.viewer_3d);
   }, [product.slug, product.viewer_3d]);
+
+  useEffect(() => {
+    if (!variantImage) {
+      setOverrideImage(null);
+      return;
+    }
+    const matchedIdx = images.findIndex((img) => img.image === variantImage);
+    if (matchedIdx >= 0) {
+      setOverrideImage(null);
+      setActive(matchedIdx);
+    } else {
+      setOverrideImage(variantImage);
+    }
+    onModeChange('photos');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variantImage, images]);
 
   useEffect(() => {
     if (mode !== '3d' || !can3d) return;
@@ -82,13 +105,19 @@ export function ProductGallery({ product, mode, onModeChange }: ProductGalleryPr
     };
   }, [mode, can3d, product.slug]);
 
-  const current = images[active] ?? { image: product.primary_image ?? '', alt_text: product.name };
+  const current = overrideImage
+    ? {
+        image: overrideImage,
+        alt_text: variantLabel ? `${product.name} – ${variantLabel}` : product.name
+      }
+    : (images[active] ?? { image: product.primary_image ?? '', alt_text: product.name });
   const viewerConfig = useMemo<Viewer3D>(
     () => viewer ?? { id: product.id, name: product.name, has_3d_model: true, model_3d_file: null },
     [viewer, product.id, product.name]
   );
 
   const showImage = (i: number) => {
+    setOverrideImage(null);
     setActive((i + images.length) % Math.max(images.length, 1));
     onModeChange('photos');
   };
@@ -206,10 +235,10 @@ export function ProductGallery({ product, mode, onModeChange }: ProductGalleryPr
             key={img.id}
             type="button"
             role="tab"
-            aria-selected={mode === 'photos' && active === i}
+            aria-selected={!overrideImage && mode === 'photos' && active === i}
             onClick={() => showImage(i)}
             className={`h-12 w-[60px] shrink-0 overflow-hidden rounded-lg border-2 bg-surface transition-colors duration-150 sm:h-[72px] sm:w-[88px] ${
-            mode === 'photos' && active === i ? 'border-ink' : 'border-transparent hover:border-line'}`
+            !overrideImage && mode === 'photos' && active === i ? 'border-ink' : 'border-transparent hover:border-line'}`
             }>
             
                 <img src={img.image} alt={img.alt_text || `${product.name} image ${i + 1}`} draggable={false} className="h-full w-full select-none object-contain mix-blend-multiply" />

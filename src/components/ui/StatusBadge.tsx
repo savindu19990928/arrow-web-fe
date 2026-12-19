@@ -1,4 +1,3 @@
-import React from 'react';
 import { humanize } from '../../utils/format';
 
 const tone: Record<string, string> = {
@@ -16,6 +15,7 @@ const tone: Record<string, string> = {
   SUCCESSFUL: 'bg-emerald-100 text-emerald-900',
   CANCELLED: 'bg-zinc-200 text-zinc-800',
   FAILED: 'bg-red-100 text-red-900',
+  CHARGEDBACK: 'bg-red-100 text-red-900',
   RETURNED: 'bg-zinc-200 text-zinc-800',
   REFUNDED: 'bg-zinc-200 text-zinc-800'
 };

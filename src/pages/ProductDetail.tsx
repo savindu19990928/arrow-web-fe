@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowRightIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CircleCheckIcon,
@@ -17,7 +18,7 @@ import {
 'lucide-react';
 import { toast } from 'sonner';
 import { api, asList } from '../utils/api';
-import { formatCompact, formatLKR } from '../utils/format';
+import { formatCompact, formatLKR, getContrastInk, isValidHex } from '../utils/format';
 import { buildHighlights } from '../utils/productHighlights';
 import { useApi } from '../hooks/useApi';
 import { useCart } from '../contexts/CartContext';
@@ -32,7 +33,7 @@ import { ProductCard } from '../components/product/ProductCard';
 import { RatingStars } from '../components/ui/RatingStars';
 import { Spinner } from '../components/ui/Spinner';
 import { ErrorState } from '../components/ui/ErrorState';
-import type { Paginated, ProductDetail as Product, ProductSummary } from '../types/api';
+import type { Paginated, ProductDetail as Product, ProductSummary, Variant } from '../types/api';
 
 type Tab = 'overview' | 'specifications' | 'features' | 'reviews' | 'faqs';
 
@@ -71,6 +72,48 @@ export function ProductDetail() {
     setTab('overview');
   }, [product]);
 
+  const activeVariants = useMemo(
+    () => (product?.variants ?? []).filter((v) => v.is_active),
+    [product]
+  );
+
+  const colorOptions = useMemo(() => {
+    type ColorOption = {
+      key: string;
+      label: string;
+      hex: string | null;
+      variants: Variant[];
+      inStock: boolean;
+    };
+    const map = new Map<string, ColorOption>();
+    for (const v of activeVariants) {
+      const cleanColor = v.color?.trim() || null;
+      const cleanHex = isValidHex(v.color_hex) ? v.color_hex.trim().toUpperCase() : null;
+      if (!cleanColor && !cleanHex) continue;
+      const key = cleanColor ? cleanColor.toLowerCase() : (cleanHex ?? v.name);
+      const existing = map.get(key);
+      if (existing) {
+        existing.variants.push(v);
+        if (!existing.hex && cleanHex) existing.hex = cleanHex;
+        if (v.in_stock) existing.inStock = true;
+      } else {
+        map.set(key, {
+          key,
+          label: cleanColor || v.name,
+          hex: cleanHex,
+          variants: [v],
+          inStock: v.in_stock
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [activeVariants]);
+
+  const uncoloredVariants = useMemo(
+    () => activeVariants.filter((v) => !v.color?.trim() && !isValidHex(v.color_hex)),
+    [activeVariants]
+  );
+
   const specs = useMemo(() => [...(product?.specifications ?? [])].sort((a, b) => a.display_order - b.display_order), [product]);
   const specGroups = useMemo(() => {
     const groups = new Map<string, typeof specs>();
@@ -86,10 +129,43 @@ export function ProductDetail() {
       </div>);
 
 
-  const variant = product.variants.find((v) => v.id === variantId);
+  const variant = activeVariants.find((v) => v.id === variantId) ?? product.variants.find((v) => v.id === variantId);
   const price = variant?.final_price ?? product.price;
   const stock = variant ? variant.stock_quantity : product.stock_quantity;
   const inStock = variant ? variant.in_stock : product.in_stock;
+
+  const selectedColorGroup =
+    colorOptions.find((opt) => opt.variants.some((v) => v.id === variant?.id)) ?? null;
+
+  const secondaryVariants = selectedColorGroup
+    ? [...selectedColorGroup.variants, ...uncoloredVariants]
+    : activeVariants;
+
+  const selectVariant = (nextVariant: Variant) => {
+    setVariantId(nextVariant.id);
+    setQty((q) => Math.max(1, Math.min(q, nextVariant.stock_quantity || 1)));
+  };
+
+  const selectColor = (opt: (typeof colorOptions)[number]) => {
+    const matchSecondary = (v: Variant) => {
+      if (!variant) return false;
+      const attrs: (keyof Variant)[] = ['size', 'model_variant', 'battery_capacity', 'wheel_size', 'configuration'];
+      const defined = attrs.filter((k) => variant[k]);
+      if (defined.length === 0) return false;
+      return defined.every((k) => v[k] === variant[k]);
+    };
+    const next =
+      opt.variants.find((v) => v.in_stock && matchSecondary(v)) ??
+      opt.variants.find((v) => matchSecondary(v)) ??
+      opt.variants.find((v) => v.in_stock) ??
+      opt.variants[0];
+    if (next) selectVariant(next);
+  };
+
+  const secondaryLabel = (v: Variant) => {
+    const parts = [v.size, v.model_variant, v.battery_capacity, v.wheel_size, v.configuration].filter(Boolean);
+    return parts.length > 0 ? parts.join(' · ') : v.name;
+  };
   const compare = product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(price) ? product.compare_at_price : null;
   const discount = compare ? Math.round((1 - parseFloat(price) / parseFloat(compare)) * 100) : 0;
   const saved = has(product.id);
@@ -137,7 +213,13 @@ export function ProductDetail() {
       </nav>
 
       <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:gap-10">
-        <ProductGallery product={product} mode={mode} onModeChange={setMode} />
+        <ProductGallery
+          product={product}
+          mode={mode}
+          onModeChange={setMode}
+          variantImage={variant?.image ?? null}
+          variantLabel={variant?.color ?? variant?.name ?? null}
+        />
 
         <div className="min-w-0">
           {badge && <span className="inline-block rounded-md bg-ink px-2.5 py-1 text-xs font-semibold text-white">{badge}</span>}
@@ -181,24 +263,54 @@ export function ProductDetail() {
             )}
           </ul>
 
-          {product.variants.filter((v) => v.is_active).length > 1 &&
+          {colorOptions.length > 0 &&
+          <fieldset className="mt-5">
+              <legend className="mb-2.5 text-sm font-medium">
+                Color{selectedColorGroup ? <>: <span className="font-semibold text-ink">{selectedColorGroup.label}</span></> : null}
+              </legend>
+              <div className="flex flex-wrap gap-2.5">
+                {colorOptions.map((opt) => {
+                const isSelected = selectedColorGroup?.key === opt.key;
+                const ink = opt.hex ? getContrastInk(opt.hex) : undefined;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    disabled={!opt.inStock}
+                    onClick={() => selectColor(opt)}
+                    aria-label={opt.label}
+                    aria-pressed={isSelected}
+                    style={opt.hex ? { backgroundColor: opt.hex, color: ink } : undefined}
+                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/20 px-4 py-2 text-xs font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through ${
+                      opt.hex ? '' : 'bg-surface text-ink'
+                    } ${
+                      isSelected ? 'ring-2 ring-ink ring-offset-2' : 'hover:scale-[1.02] hover:border-ink/60'
+                    }`}>
+                    {isSelected && <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+              </div>
+            </fieldset>
+          }
+
+          {secondaryVariants.length > 1 &&
           <fieldset className="mt-5">
               <legend className="mb-2 text-sm font-medium">Option</legend>
               <div className="flex flex-wrap gap-2">
-                {product.variants.
-              filter((v) => v.is_active).
-              map((v) =>
+                {secondaryVariants.map((v) =>
               <button
                 key={v.id}
                 type="button"
                 disabled={!v.in_stock}
-                onClick={() => setVariantId(v.id)}
+                onClick={() => selectVariant(v)}
                 aria-pressed={variantId === v.id}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
                 variantId === v.id ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'}`
                 }>
                 
-                      {v.name}
+                      {secondaryLabel(v)}
                     </button>
               )}
               </div>

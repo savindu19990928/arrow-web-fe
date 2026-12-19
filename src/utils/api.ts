@@ -2,7 +2,11 @@ import { ApiError } from './apiError';
 import type { Paginated } from '../types/api';
 
 /** Live Arrow Ventures backend (see FRONTEND_DEVELOPER_PROMPT §6). */
-export const API_BASE_URL = 'https://arrowapi-813344430767.asia-southeast1.run.app';
+const DEFAULT_API_BASE_URL = 'https://arrowapi-813344430767.asia-southeast1.run.app';
+
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL
+).replace(/\/+$/, '');
 
 const KEYS = {
   access: 'av_access',

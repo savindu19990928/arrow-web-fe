@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckIcon, Loader2Icon, LockIcon, TagIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,9 +8,11 @@ import { formatLKR } from '../utils/format';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Spinner } from '../components/ui/Spinner';
-import type { Address, CouponResult, Order, PaymentMethod } from '../types/api';
+import { VariantColorInfo } from '../components/product/VariantColorInfo';
+import type { Address, CouponResult, Order, PaymentConfig, PaymentMethod } from '../types/api';
 
 const paymentOptions: {value: PaymentMethod;label: string;text: string;}[] = [
+{ value: 'PAYHERE', label: 'PayHere', text: 'Pay securely by Visa, MasterCard, AMEX, eZ Cash, Genie or LankaQR.' },
 { value: 'KOKO', label: 'Koko', text: 'Buy now, pay later in 3 interest-free instalments.' },
 { value: 'MINTPAY', label: 'Mintpay', text: 'Split into 3 payments with Mintpay.' },
 { value: 'BANK_TRANSFER', label: 'Direct bank transfer', text: 'Transfer to our account and upload your slip. Confirmed after verification.' }];
@@ -37,12 +39,32 @@ export function Checkout() {
   const [selectedAddress, setSelectedAddress] = useState<number | 'new'>('new');
   const [saveAddress, setSaveAddress] = useState(true);
   const [notes, setNotes] = useState('');
-  const [method, setMethod] = useState<PaymentMethod>('KOKO');
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig | null>(null);
+  const [method, setMethod] = useState<PaymentMethod>('PAYHERE');
   const [couponInput, setCouponInput] = useState('');
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [agree, setAgree] = useState(false);
   const [placing, setPlacing] = useState(false);
+
+  useEffect(() => {
+    api<PaymentConfig>('/api/payments/config/').
+    then(setPaymentConfig).
+    catch(() => undefined);
+  }, []);
+
+  const visibleOptions = useMemo(() => {
+    if (!paymentConfig?.available_payment_methods?.length) return paymentOptions;
+    const allowed = new Set<PaymentMethod>(paymentConfig.available_payment_methods);
+    const filtered = paymentOptions.filter((p) => allowed.has(p.value));
+    return filtered.length > 0 ? filtered : paymentOptions;
+  }, [paymentConfig]);
+
+  useEffect(() => {
+    if (!visibleOptions.some((o) => o.value === method)) {
+      setMethod(visibleOptions[0]?.value ?? 'BANK_TRANSFER');
+    }
+  }, [visibleOptions, method]);
 
   useEffect(() => {
     if (!user) return;
@@ -132,7 +154,7 @@ export function Checkout() {
           delivery_notes: notes
         }
       });
-      sessionStorage.setItem('av_last_order', JSON.stringify({ order, contact: user?.email ?? guest.guest_email }));
+      sessionStorage.setItem('av_last_order', JSON.stringify({ order, contact: user?.email ?? (guest.guest_email || guest.guest_phone) }));
       await refresh();
       navigate('/checkout/complete');
     } catch (err) {
@@ -239,8 +261,13 @@ export function Checkout() {
 
           <section aria-labelledby="pay-h">
             <h2 id="pay-h" className="font-display text-2xl font-semibold">Payment method</h2>
+            {paymentConfig && !paymentConfig.online_payments_enabled &&
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Online payments are currently disabled. Please complete your order using Direct bank transfer.
+              </p>
+            }
             <div className="mt-4 space-y-3">
-              {paymentOptions.map((p) =>
+              {visibleOptions.map((p) =>
               <label key={p.value} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-150 ${method === p.value ? 'border-ink bg-surface' : 'border-line hover:border-ink'}`}>
                   <input type="radio" name="payment" className="mt-1 h-4 w-4 accent-ink" checked={method === p.value} onChange={() => setMethod(p.value)} />
                   <span>
@@ -264,7 +291,7 @@ export function Checkout() {
                 </span>
                 <span className="flex-1 text-sm">
                   <span className="block font-medium leading-snug">{i.product_name}</span>
-                  {i.variant_name && <span className="block text-xs text-muted">{i.variant_name}</span>}
+                  <VariantColorInfo variantName={i.variant_name} color={i.variant_color} colorHex={i.variant_color_hex} />
                 </span>
                 <span className="text-sm font-semibold">{formatLKR(i.line_total)}</span>
               </li>

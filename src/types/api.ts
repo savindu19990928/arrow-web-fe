@@ -85,6 +85,7 @@ export interface Variant {
   sku: string;
   name: string;
   color?: string | null;
+  color_hex?: string | null;
   size?: string | null;
   model_variant?: string | null;
   battery_capacity?: string | null;
@@ -132,6 +133,8 @@ export interface CartItem {
   variant_id: number | null;
   variant_name: string | null;
   variant_sku: string | null;
+  variant_color?: string | null;
+  variant_color_hex?: string | null;
   quantity: number;
   unit_price: string;
   line_total: string;
@@ -198,9 +201,39 @@ export type OrderStatus =
 'RETURNED' |
 'REFUNDED';
 
-export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED' | 'CHARGEDBACK';
 
-export type PaymentMethod = 'KOKO' | 'MINTPAY' | 'BANK_TRANSFER' | 'CARD_ONLINE';
+export type PaymentMethod = 'PAYHERE' | 'KOKO' | 'MINTPAY' | 'BANK_TRANSFER' | 'CARD_ONLINE';
+
+export interface PaymentConfig {
+  online_payments_enabled: boolean;
+  gateways: Record<string, boolean>;
+  available_payment_methods: PaymentMethod[];
+  payhere_sandbox: boolean;
+}
+
+export interface OnlinePaymentSettings {
+  enabled: boolean;
+  payhere_enabled: boolean;
+  koko_enabled: boolean;
+  mintpay_enabled: boolean;
+}
+
+export interface PaymentRefund {
+  id: number;
+  payment: number;
+  return_refund: number | null;
+  amount: string;
+  currency: string;
+  description: string;
+  status: string;
+  gateway_refund_id: string | null;
+  error_message: string | null;
+  initiated_by_email: string | null;
+  processed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface AdminPayment {
   id: number;
@@ -223,6 +256,8 @@ export interface AdminPayment {
   verified_by_email: string | null;
   verified_at: string | null;
   admin_notes: string | null;
+  refunded_amount?: string;
+  refunds?: PaymentRefund[];
   created_at: string;
   updated_at: string;
 }
@@ -242,6 +277,9 @@ export interface OrderItem {
   product?: number;
   product_name: string;
   variant_name: string | null;
+  variant_color?: string | null;
+  variant_color_hex?: string | null;
+  product_image?: string | null;
   sku?: string;
   unit_price: string;
   quantity: number;
@@ -343,15 +381,38 @@ export interface BankDetails {
   instructions: string;
 }
 
+export interface PayHereCheckoutParams {
+  merchant_id: string;
+  return_url: string;
+  cancel_url: string;
+  notify_url: string;
+  order_id: string;
+  items: string;
+  currency: string;
+  amount: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  country: string;
+  hash: string;
+  [key: string]: string | undefined;
+}
+
 export interface PaymentInit {
   provider: string;
+  sandbox?: boolean;
   payment_id: number;
   order_number: string;
   amount: number;
   currency?: string;
+  status?: PaymentStatus;
   installments?: number;
   installment_amount?: number;
   checkout_url?: string;
+  checkout_params?: PayHereCheckoutParams;
   message: string;
 }
 

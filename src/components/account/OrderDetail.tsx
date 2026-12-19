@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeftIcon, DownloadIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,6 +12,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { OrderTimeline } from '../orders/OrderTimeline';
 import { PaymentPanel } from '../checkout/PaymentPanel';
 import { OrderRequestForm } from './OrderRequestForm';
+import { VariantColorInfo } from '../product/VariantColorInfo';
 import type { Order } from '../../types/api';
 
 export function OrderDetail() {
@@ -73,7 +74,7 @@ export function OrderDetail() {
             <li key={i.id} className="flex justify-between gap-4 py-3">
                 <div>
                   <p className="font-medium">{i.product_name} × {i.quantity}</p>
-                  {i.variant_name && <p className="text-xs text-muted">{i.variant_name}</p>}
+                  <VariantColorInfo variantName={i.variant_name} color={i.variant_color} colorHex={i.variant_color_hex} />
                   {i.warranty_snapshot && <p className="text-xs text-muted">Warranty: {i.warranty_snapshot}</p>}
                 </div>
                 <p className="font-semibold">{formatLKR(i.total_price)}</p>

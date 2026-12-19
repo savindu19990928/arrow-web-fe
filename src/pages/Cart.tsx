@@ -1,10 +1,10 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { MinusIcon, PlusIcon, ShoppingBagIcon, Trash2Icon, TruckIcon } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { formatLKR } from '../utils/format';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
+import { VariantColorInfo } from '../components/product/VariantColorInfo';
 
 const FREE_DELIVERY_THRESHOLD = 100000;
 
@@ -61,7 +61,7 @@ export function Cart() {
                     <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <Link to={`/product/${item.product_slug}`} className="font-bold hover:underline">{item.product_name}</Link>
-                        {item.variant_name && <p className="text-sm text-muted">{item.variant_name}</p>}
+                        <VariantColorInfo variantName={item.variant_name} color={item.variant_color} colorHex={item.variant_color_hex} className="mt-0.5 text-sm" />
                         <p className="mt-1 text-sm text-muted">{formatLKR(item.unit_price)} each</p>
                       </div>
                       <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">

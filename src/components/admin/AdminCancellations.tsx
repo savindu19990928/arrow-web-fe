@@ -18,7 +18,7 @@ export function AdminCancellations() {
   const requestAlerts = alerts.filter((a) => /CANCEL|RETURN|REFUND/i.test(a.notification_type) || /cancel|return|refund/i.test(a.title)).slice(0, 6);
 
   const [cancelForm, setCancelForm] = useState({ id: '', note: '' });
-  const [returnForm, setReturnForm] = useState({ id: '', status: 'APPROVED', note: '' });
+  const [returnForm, setReturnForm] = useState({ id: '', status: 'APPROVED', note: '', processOnlineRefund: false });
   const [busy, setBusy] = useState(false);
 
   const run = async (fn: () => Promise<unknown>, success: string, reset: () => void) => {
@@ -47,9 +47,16 @@ export function AdminCancellations() {
   const resolveReturn = (e: React.FormEvent) => {
     e.preventDefault();
     run(
-      () => api(`/api/admin/returns-refunds/${returnForm.id}/resolve/`, { method: 'POST', body: { status: returnForm.status, admin_note: returnForm.note } }),
+      () => api(`/api/admin/returns-refunds/${returnForm.id}/resolve/`, {
+        method: 'POST',
+        body: {
+          status: returnForm.status,
+          admin_note: returnForm.note,
+          ...(returnForm.status === 'COMPLETED' && returnForm.processOnlineRefund ? { process_online_refund: true } : {})
+        }
+      }),
       `Return request marked ${humanize(returnForm.status).toLowerCase()}.`,
-      () => setReturnForm({ id: '', status: 'APPROVED', note: '' })
+      () => setReturnForm({ id: '', status: 'APPROVED', note: '', processOnlineRefund: false })
     );
   };
 
@@ -129,6 +136,17 @@ export function AdminCancellations() {
               <option value="COMPLETED">Refund completed</option>
             </select>
             <input className="input sm:col-span-2" placeholder="Note for the customer" value={returnForm.note} onChange={(e) => setReturnForm((f) => ({ ...f, note: e.target.value }))} aria-label="Admin note" />
+            {returnForm.status === 'COMPLETED' &&
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-ink"
+                  checked={returnForm.processOnlineRefund}
+                  onChange={(e) => setReturnForm((f) => ({ ...f, processOnlineRefund: e.target.checked }))}
+                />
+                <span>Process online refund via PayHere</span>
+              </label>
+            }
           </div>
           <button type="submit" className="btn-primary mt-3" disabled={busy}>Save resolution</button>
         </form>

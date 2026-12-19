@@ -17,10 +17,24 @@ export function formatDate(value: string | null | undefined, withTime = false): 
 }
 
 export function humanize(value: string): string {
-  return value.
-  replace(/_/g, ' ').
-  toLowerCase().
-  replace(/\b\w/g, (c) => c.toUpperCase());
+  return value
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\bPayhere\b/g, 'PayHere');
+}
+
+export function isValidHex(hex?: string | null): hex is string {
+  return typeof hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(hex.trim());
+}
+
+export function getContrastInk(hex: string): string {
+  const clean = hex.trim().replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? '#0A0A0B' : '#FFFFFF';
 }
 
 export function formatCompact(n: number): string {

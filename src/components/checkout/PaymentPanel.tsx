@@ -4,25 +4,50 @@ import { toast } from 'sonner';
 import { api } from '../../utils/api';
 import { errorMessage } from '../../utils/apiError';
 import { formatLKR } from '../../utils/format';
+import { loadPayHereSdk, openPayHereCheckout } from '../../utils/payhere';
 import type { BankDetails, PaymentInit, PaymentMethod } from '../../types/api';
 
 interface PaymentPanelProps {
   orderNumber: string;
   method: PaymentMethod;
   amount: string;
+  contact?: string;
   onPaid?: () => void;
 }
 
 type Stage = 'idle' | 'starting' | 'simulate' | 'paid' | 'failed' | 'slip-sent';
 
-export function PaymentPanel({ orderNumber, method, amount, onPaid }: PaymentPanelProps) {
-  const [stage, setStage] = useState<Stage>('idle');
+export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: PaymentPanelProps) {
+  const [stage, setStage] = useState<Stage>(() => {
+    if (typeof window === 'undefined') return 'idle';
+    const paymentState = new URLSearchParams(window.location.search).get('payment');
+    return paymentState === 'success' ? 'paid' : 'idle';
+  });
+  const [dismissNotice, setDismissNotice] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('payment') === 'cancel';
+  });
   const [init, setInit] = useState<PaymentInit | null>(null);
   const [bank, setBank] = useState<BankDetails | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [slip, setSlip] = useState({ reference: '', date: new Date().toISOString().slice(0, 10), bankName: '', file: null as File | null });
   const [sending, setSending] = useState(false);
-  const provider = method === 'KOKO' ? 'Koko' : method === 'MINTPAY' ? 'Mintpay' : 'Bank transfer';
+  const isPayHere = method === 'PAYHERE' || method === 'CARD_ONLINE';
+  const provider = isPayHere ? 'PayHere' : method === 'KOKO' ? 'Koko' : method === 'MINTPAY' ? 'Mintpay' : 'Bank transfer';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const paymentState = new URLSearchParams(window.location.search).get('payment');
+    if (paymentState === 'success') {
+      onPaid?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!isPayHere) return;
+    loadPayHereSdk().catch(() => undefined);
+  }, [isPayHere]);
 
   useEffect(() => {
     if (method !== 'BANK_TRANSFER') return;
@@ -31,9 +56,48 @@ export function PaymentPanel({ orderNumber, method, amount, onPaid }: PaymentPan
 
   const startGateway = async () => {
     setStage('starting');
+    setDismissNotice(false);
     try {
-      const res = await api<PaymentInit>('/api/payments/initiate/', { method: 'POST', body: { order_number: orderNumber, payment_method: method } });
+      const returnUrl = new URL(window.location.href);
+      returnUrl.searchParams.set('payment', 'success');
+      const cancelUrl = new URL(window.location.href);
+      cancelUrl.searchParams.set('payment', 'cancel');
+
+      const res = await api<PaymentInit>('/api/payments/initiate/', {
+        method: 'POST',
+        body: {
+          order_number: orderNumber,
+          payment_method: method,
+          ...(contact ? { contact } : {}),
+          ...(isPayHere ? { return_url: returnUrl.toString(), cancel_url: cancelUrl.toString() } : {})
+        }
+      });
       setInit(res);
+
+      if (isPayHere && res.checkout_params?.merchant_id && res.checkout_params?.hash) {
+        const mode = await openPayHereCheckout({
+          sandbox: Boolean(res.sandbox),
+          params: res.checkout_params,
+          checkoutUrl: res.checkout_url,
+          onCompleted: () => {
+            setStage('paid');
+            toast.success('Payment completed via PayHere.');
+            onPaid?.();
+          },
+          onDismissed: () => {
+            setStage('idle');
+            setDismissNotice(true);
+            toast('PayHere checkout closed. You can resume payment anytime.');
+          },
+          onError: (errMsg) => {
+            setStage('failed');
+            toast.error(errMsg || 'PayHere reported a payment error.');
+          }
+        });
+        if (mode === 'redirect') return;
+        return;
+      }
+
       if (res.checkout_url) {
         window.location.href = res.checkout_url;
         return;
@@ -150,9 +214,14 @@ export function PaymentPanel({ orderNumber, method, amount, onPaid }: PaymentPan
     <section className="rounded-2xl border border-line p-6" aria-labelledby="gw-h">
       <h2 id="gw-h" className="font-display text-2xl font-semibold">Pay with {provider}</h2>
       <p className="mt-1 text-sm text-muted">
-        {method === 'MINTPAY' ? 'Split' : 'Pay'} <strong className="text-ink">{formatLKR(amount)}</strong>
-        {method === 'MINTPAY' ? ` into 3 instalments of ${formatLKR(parseFloat(amount) / 3)}.` : ' in easy instalments with Koko.'}
+        {isPayHere ?
+        <>Pay <strong className="text-ink">{formatLKR(amount)}</strong> securely via PayHere (Visa, MasterCard, AMEX, mobile wallets &amp; LankaQR).</> :
+        method === 'MINTPAY' ?
+        <>Split <strong className="text-ink">{formatLKR(amount)}</strong> into 3 instalments of {formatLKR(parseFloat(amount) / 3)}.</> :
+        <>Pay <strong className="text-ink">{formatLKR(amount)}</strong> in easy instalments with Koko.</>
+        }
       </p>
+      {dismissNotice && stage === 'idle' && <p className="mt-3 text-sm text-muted">Checkout was cancelled before payment completed. You can try again below.</p>}
       {stage === 'failed' && <p className="mt-3 text-sm font-medium text-sale">The payment didn't go through. You can try again.</p>}
 
       {stage === 'simulate' && init ?
@@ -166,7 +235,7 @@ export function PaymentPanel({ orderNumber, method, amount, onPaid }: PaymentPan
 
       <button type="button" className="btn-primary mt-5" onClick={startGateway} disabled={stage === 'starting'}>
           {stage === 'starting' ? <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />}
-          Continue to {provider}
+          {isPayHere ? `Pay with PayHere` : `Continue to ${provider}`}
         </button>
       }
     </section>);

@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleCheckBigIcon } from 'lucide-react';
 import { formatDate, formatLKR, humanize } from '../utils/format';
 import { PaymentPanel } from '../components/checkout/PaymentPanel';
+import { VariantColorInfo } from '../components/product/VariantColorInfo';
 import type { Order } from '../types/api';
 
 export function OrderComplete() {
@@ -27,6 +28,15 @@ export function OrderComplete() {
 
   const { order, contact } = stored;
 
+  const markPaidInSession = () => {
+    try {
+      const next = { ...stored, order: { ...stored.order, payment_status: 'SUCCESSFUL' } };
+      sessionStorage.setItem('av_last_order', JSON.stringify(next));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
   return (
     <div className="mx-auto max-w-site px-4 py-12 md:px-6">
       <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
@@ -38,7 +48,13 @@ export function OrderComplete() {
             <strong className="font-mono">{order.order_number}</strong>. Keep it handy to track your delivery.
           </p>
           <div className="mt-8">
-            <PaymentPanel orderNumber={order.order_number} method={order.payment_method} amount={order.total_amount} />
+            <PaymentPanel
+              orderNumber={order.order_number}
+              method={order.payment_method}
+              amount={order.total_amount}
+              contact={contact}
+              onPaid={markPaidInSession}
+            />
           </div>
         </div>
 
@@ -52,7 +68,10 @@ export function OrderComplete() {
           <ul className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
             {order.items.map((i) =>
             <li key={i.id} className="flex justify-between gap-3">
-                <span>{i.product_name} × {i.quantity}</span>
+                <span>
+                  <span className="block">{i.product_name} × {i.quantity}</span>
+                  <VariantColorInfo variantName={i.variant_name} color={i.variant_color} colorHex={i.variant_color_hex} />
+                </span>
                 <span className="font-medium">{formatLKR(i.total_price)}</span>
               </li>
             )}
