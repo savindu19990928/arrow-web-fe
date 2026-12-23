@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MinusIcon, PlusIcon, ShoppingBagIcon, Trash2Icon, TruckIcon } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
+import { useSeo } from '../hooks/useSeo';
 import { formatLKR } from '../utils/format';
 import { Spinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -10,6 +11,7 @@ const FREE_DELIVERY_THRESHOLD = 100000;
 
 export function Cart() {
   const { cart, loading, update, remove, clear } = useCart();
+  useSeo({ title: 'Your Cart — Arrow Ventures', robots: 'noindex, nofollow' });
 
   if (loading) return <Spinner label="Loading your cart…" className="min-h-[50vh]" />;
 

@@ -43,7 +43,7 @@ export const heroSlides: HeroSlide[] = [
   id: 'cruiser',
   lead: 'Easygoing, Every Day',
   title: 'Cruiser E-Bikes',
-  offer: 'Split your payment with Koko or Mintpay at checkout',
+  offer: 'Pay securely online with PayHere or direct bank transfer',
   cta: { label: 'Explore More', to: '/shop?ordering=-average_rating' },
   image: "/f3263429-b512-473a-b28f-c409ff95ae53.jpg",
   thumb: "/aa92711a-de50-4842-a801-bcf7ec2dc0d0.jpg",

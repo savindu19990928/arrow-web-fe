@@ -9,6 +9,7 @@ import { Spinner } from '../components/ui/Spinner';
 import { ErrorState } from '../components/ui/ErrorState';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useBrands, useCategories } from '../hooks/useCatalogMeta';
+import { useSeo } from '../hooks/useSeo';
 import type { Paginated, ProductSummary } from '../types/api';
 
 const PAGE_SIZE = 12;
@@ -91,6 +92,22 @@ export function Shop() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const activeCategory = categories.find((c) => c.slug === params.get('category'));
   const activeBrand = brands.find((b) => b.slug === params.get('brand'));
+  const seoEntity = activeCategory ?? activeBrand ?? null;
+  const aeoSummary = seoEntity?.aeo_summary ?? seoEntity?.seo?.aeo?.summary ?? '';
+  const aeoHighlights = seoEntity?.aeo_highlights ?? seoEntity?.seo?.aeo?.highlights ?? [];
+  const aeoFaqs = seoEntity?.aeo_faqs ?? seoEntity?.seo?.aeo?.faqs ?? [];
+  useSeo({
+    title: seoEntity ? `${seoEntity.name} — Arrow Ventures` : 'Shop Electric Bikes, Parts & Accessories — Arrow Ventures',
+    description:
+      seoEntity?.description ||
+      'Browse electric bicycles, batteries, parts, and accessories with islandwide delivery across Sri Lanka.',
+    canonical: activeCategory
+      ? `/shop?category=${activeCategory.slug}`
+      : activeBrand
+        ? `/shop?brand=${activeBrand.slug}`
+        : '/shop',
+    seo: seoEntity?.seo ?? null
+  });
 
   const setParam = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
@@ -293,6 +310,34 @@ export function Shop() {
             )}
             </nav>
           }
+
+          {seoEntity && (aeoSummary || aeoHighlights.length > 0 || aeoFaqs.length > 0) && (
+            <section className="mt-12 rounded-2xl border border-line bg-surface/50 p-5 sm:p-6" aria-labelledby="aeo-heading">
+              <h2 id="aeo-heading" className="font-display text-xl font-semibold">
+                About {seoEntity.name}
+              </h2>
+              {aeoSummary && (
+                <p className="mt-2 text-sm leading-relaxed text-ink-700">{aeoSummary}</p>
+              )}
+              {aeoHighlights.length > 0 && (
+                <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-ink-700">
+                  {aeoHighlights.map((h, i) => (
+                    <li key={i}>{h}</li>
+                  ))}
+                </ul>
+              )}
+              {aeoFaqs.length > 0 && (
+                <div className="mt-5 divide-y divide-line border-t border-line">
+                  {aeoFaqs.map((f, i) => (
+                    <details key={i} className="group py-3">
+                      <summary className="cursor-pointer text-sm font-semibold">{f.question}</summary>
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink-700">{f.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </div>
 

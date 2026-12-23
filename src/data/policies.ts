@@ -113,7 +113,7 @@ export const policies: Policy[] = [
     { type: 'h3', text: 'Information you provide' },
     { type: 'ul', items: ['Name and contact details, such as email address and telephone number.', 'Billing and delivery addresses.', 'Account information, such as login credentials and account preferences.', 'Order details, including products purchased, quantities, delivery instructions, and transaction references.', 'Messages, reviews, enquiries, warranty claims, and customer-support communications.', 'Information you choose to provide when requesting product recommendations or compatibility assistance.'] },
     { type: 'h3', text: 'Payment information' },
-    { type: 'p', text: 'Payments are processed by third-party payment service providers (Koko and Mintpay) or by direct bank transfer. We receive payment status, transaction references, and limited payment-related details needed to confirm and manage your order. For bank transfers, we receive the deposit slip and reference you submit so that our team can verify the payment.' },
+    { type: 'p', text: 'Payments are processed by our third-party payment service provider (PayHere) or by direct bank transfer. We receive payment status, transaction references, and limited payment-related details needed to confirm and manage your order. For bank transfers, we receive the deposit slip and reference you submit so that our team can verify the payment.' },
     { type: 'h3', text: 'Automatically collected information' },
     { type: 'p', text: 'When you use the website, we may collect technical and usage information such as IP address, browser type, device information, pages viewed, approximate visit times, and interactions with website features. Cookies and similar technologies may be used for this purpose.' }]
   },
@@ -197,7 +197,7 @@ export const policies: Policy[] = [
     { type: 'p', text: 'If payment has already been collected for an order that we cancel, we will arrange an appropriate refund.' }]
   },
   { id: 'payments', heading: 'Payments', blocks: [
-    { type: 'p', text: 'Available payment methods (Koko, Mintpay and direct bank transfer) are displayed at checkout. By submitting payment details, you confirm that you are authorised to use the selected payment method.' },
+    { type: 'p', text: 'Available payment methods (PayHere online payments and direct bank transfer) are displayed at checkout. By submitting payment details, you confirm that you are authorised to use the selected payment method.' },
     { type: 'p', text: 'Payments may be processed by third-party payment providers. Their terms and privacy practices may also apply. An order may not be dispatched until the required payment has been successfully confirmed, unless another arrangement has been expressly agreed.' }]
   },
   { id: 'delivery', heading: 'Delivery and collection', blocks: [

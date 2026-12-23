@@ -5,6 +5,7 @@ import { PageHero } from '../components/layout/PageHero';
 import { ServiceBookingForm } from '../components/maintenance/ServiceBookingForm';
 import { batteryCareTips, commonRepairs, maintenanceSchedule, serviceSteps, warningSigns } from '../data/maintenance';
 import { contactInfo, images } from '../data/site';
+import { useSeo } from '../hooks/useSeo';
 
 const sections = [
 { id: 'repairs', label: 'Repairs' },
@@ -14,6 +15,12 @@ const sections = [
 
 
 export function Maintenance() {
+  useSeo({
+    title: 'E-Bike Maintenance & Repairs — Arrow Ventures',
+    description:
+      'Expert electric bicycle servicing, battery care guides, repairs, and booking across Sri Lanka with Arrow Ventures technicians.',
+    canonical: '/maintenance'
+  });
   return (
     <>
       <PageHero

@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { BellIcon, HeartIcon, KeyRoundIcon, LogOutIcon, MapPinIcon, PackageIcon, UserIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useSeo } from '../hooks/useSeo';
 import { Spinner } from '../components/ui/Spinner';
 import { OrdersPanel } from '../components/account/OrdersPanel';
 import { WishlistPanel } from '../components/account/WishlistPanel';
@@ -22,6 +23,7 @@ const tabs = [
 
 export function Account() {
   const { user, loading, logout } = useAuth();
+  useSeo({ title: 'My Account — Arrow Ventures', robots: 'noindex, nofollow' });
 
   if (loading) return <Spinner className="min-h-[50vh]" />;
   if (!user) return <Navigate to="/login?next=/account" replace />;

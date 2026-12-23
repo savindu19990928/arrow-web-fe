@@ -1,45 +1,53 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { AlertTriangleIcon, ArrowRightIcon, BellIcon, LandmarkIcon, XCircleIcon, BoxIcon } from "lucide-react";
-import { api } from "../../utils/api";
-import { formatDate, formatLKR } from "../../utils/format";
-import { useApi } from "../../hooks/useApi";
-import { useAdminNotifications } from "../../hooks/useAdminNotifications";
-import { Spinner } from "../ui/Spinner";
-import { ErrorState } from "../ui/ErrorState";
-import { DashboardSummary } from "../../types/api";
-const alertIcons: Record<string, BoxIcon> = {
+import { Link } from 'react-router-dom';
+import { AlertTriangleIcon, ArrowRightIcon, BellIcon, LandmarkIcon, XCircleIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { api } from '../../utils/api';
+import { formatDate, formatLKR } from '../../utils/format';
+import { useApi } from '../../hooks/useApi';
+import { useAuth } from '../../contexts/AuthContext';
+import { useAdminNotifications } from '../../hooks/useAdminNotifications';
+import { Spinner } from '../ui/Spinner';
+import { ErrorState } from '../ui/ErrorState';
+import type { DashboardSummary } from '../../types/api';
+
+const alertIcons: Record<string, LucideIcon> = {
   BANK_PAYMENT_PENDING: LandmarkIcon,
   LOW_STOCK: AlertTriangleIcon,
   CANCELLATION_REQUEST: XCircleIcon
 };
+
 export function AdminOverview() {
-  const {
-    data,
-    loading,
-    error,
-    reload
-  } = useApi(() => api<DashboardSummary>('/api/admin/reports/dashboard-summary/'));
-  const alerts = useAdminNotifications();
+  const { can } = useAuth();
+  const canViewAlerts = can('notifications', 'view');
+  const { data, loading, error, reload } = useApi(() => api<DashboardSummary>('/api/admin/reports/dashboard-summary/'));
+  const alerts = useAdminNotifications(canViewAlerts);
+
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorState message={error ?? 'Could not load summary.'} onRetry={reload} />;
-  const actions = [{
-    label: 'Active orders',
-    value: data.active_orders_count,
-    to: '/admin/orders',
-    hint: 'Awaiting fulfilment'
-  }, {
-    label: 'Bank slips to verify',
-    value: data.pending_bank_verifications_count,
-    to: '/admin/verifications',
-    hint: 'Pending verification'
-  }, {
-    label: 'Low stock alerts',
-    value: data.low_stock_alerts_count,
-    to: '/admin/inventory',
-    hint: 'At or below threshold'
-  }];
-  return <div className="space-y-10">
+
+  const actions = [
+    can('orders', 'view') && {
+      label: 'Active orders',
+      value: data.active_orders_count,
+      to: '/admin/orders',
+      hint: 'Awaiting fulfilment'
+    },
+    can('payments', 'view') && {
+      label: 'Bank slips to verify',
+      value: data.pending_bank_verifications_count,
+      to: '/admin/verifications',
+      hint: 'Pending verification'
+    },
+    can('stock', 'view') && {
+      label: 'Low stock alerts',
+      value: data.low_stock_alerts_count,
+      to: '/admin/inventory',
+      hint: 'At or below threshold'
+    }
+  ].filter(Boolean) as { label: string; value: number; to: string; hint: string }[];
+
+  return (
+    <div className="space-y-10">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section className="min-w-0 rounded-3xl bg-ink p-6 text-white md:p-8" aria-label="Revenue">
           <p className="text-sm text-white/75">Month-to-date revenue</p>
@@ -50,42 +58,65 @@ export function AdminOverview() {
             Open reports <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>
+
         <section className="min-w-0" aria-label="Needs attention">
           <h2 className="text-sm font-semibold text-muted">Needs attention</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
-            {actions.map((a) => <li key={a.label}>
-                <Link to={a.to} className="flex items-center justify-between gap-4 px-1 py-5 hover:bg-surface/60">
-                  <div>
-                    <p className="font-semibold">{a.label}</p>
-                    <p className="text-xs text-muted">{a.hint}</p>
-                  </div>
-                  <span className="flex items-center gap-3">
-                    <span className={`text-3xl font-extrabold ${a.value > 0 ? 'text-ink' : 'text-muted'}`}>{a.value}</span>
-                    <ArrowRightIcon className="h-4 w-4 text-muted" aria-hidden="true" />
-                  </span>
-                </Link>
-              </li>)}
-          </ul>
+          {actions.length === 0 ? (
+            <p className="mt-3 rounded-2xl bg-surface p-5 text-sm text-muted">No quick actions available for your role.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {actions.map((a) => (
+                <li key={a.label}>
+                  <Link to={a.to} className="flex items-center justify-between gap-4 px-1 py-5 hover:bg-surface/60">
+                    <div>
+                      <p className="font-semibold">{a.label}</p>
+                      <p className="text-xs text-muted">{a.hint}</p>
+                    </div>
+                    <span className="flex items-center gap-3">
+                      <span className={`text-3xl font-extrabold ${a.value > 0 ? 'text-ink' : 'text-muted'}`}>{a.value}</span>
+                      <ArrowRightIcon className="h-4 w-4 text-muted" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
-      <section aria-labelledby="alerts-h">
-        <h2 id="alerts-h" className="text-xl font-bold">Store alerts</h2>
-        {alerts.loading ? <Spinner /> : alerts.error ? <ErrorState message={alerts.error} onRetry={alerts.reload} /> : alerts.items.length === 0 ? <p className="mt-3 text-sm text-muted">No alerts right now.</p> : <ul className="mt-3 divide-y divide-line border-y border-line">
-            {alerts.items.slice(0, 10).map((a) => {
-          const Icon = alertIcons[a.notification_type] ?? BellIcon;
-          return <li key={a.id} className="flex items-start gap-3 py-4">
-                  <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${a.is_read ? 'text-muted' : 'text-ink'}`} aria-hidden="true" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className={`break-words text-sm ${a.is_read ? 'font-medium' : 'font-semibold'}`}>{a.title}</p>
-                      <p className="break-words text-sm text-muted">{a.message}</p>
+      {canViewAlerts && (
+        <section aria-labelledby="alerts-h">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="alerts-h" className="text-xl font-bold">Store alerts</h2>
+            <Link to="/admin/notifications" className="text-xs font-semibold underline underline-offset-2">View all</Link>
+          </div>
+          {alerts.loading ? (
+            <Spinner />
+          ) : alerts.error ? (
+            <ErrorState message={alerts.error} onRetry={alerts.reload} />
+          ) : alerts.items.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">No alerts right now.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {alerts.items.slice(0, 10).map((a) => {
+                const Icon = alertIcons[a.notification_type] ?? BellIcon;
+                return (
+                  <li key={a.id} className="flex items-start gap-3 py-4">
+                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${a.is_read ? 'text-muted' : 'text-ink'}`} aria-hidden="true" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className={`break-words text-sm ${a.is_read ? 'font-medium' : 'font-semibold'}`}>{a.title}</p>
+                        <p className="break-words text-sm text-muted">{a.message}</p>
+                      </div>
+                      <p className="shrink-0 text-xs text-muted">{formatDate(a.created_at, true)}</p>
                     </div>
-                    <p className="shrink-0 text-xs text-muted">{formatDate(a.created_at, true)}</p>
-                  </div>
-                </li>;
-        })}
-          </ul>}
-      </section>
-    </div>;
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
 }

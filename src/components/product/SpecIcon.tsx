@@ -1,8 +1,8 @@
-import React from 'react';
-import { BatteryMediumIcon, BikeIcon, CircleDotIcon, CogIcon, GaugeIcon, PlugZapIcon, Settings2Icon, ShieldCheckIcon, WeightIcon, ZapIcon, DiscIcon, BoxIcon } from 'lucide-react';
+import { BatteryMediumIcon, BikeIcon, CircleDotIcon, CogIcon, GaugeIcon, PlugZapIcon, Settings2Icon, ShieldCheckIcon, WeightIcon, ZapIcon, DiscIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { HighlightIcon } from '../../utils/productHighlights';
 
-const map: Record<HighlightIcon, BoxIcon> = {
+const map: Record<HighlightIcon, LucideIcon> = {
   range: ZapIcon,
   speed: GaugeIcon,
   battery: BatteryMediumIcon,

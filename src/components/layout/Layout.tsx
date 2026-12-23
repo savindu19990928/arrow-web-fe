@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { useSiteSeo } from '../../hooks/useSeo';
 
 export function Layout() {
   const { pathname, hash } = useLocation();
+  useSiteSeo();
 
   useEffect(() => {
     if (hash) {

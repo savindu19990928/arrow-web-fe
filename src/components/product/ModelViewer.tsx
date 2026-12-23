@@ -29,10 +29,11 @@ function useModelViewerReady(): boolean {
 interface ModelViewerProps {
   config: Viewer3D;
   label: string;
+  loading?: boolean;
 }
 
-/** Google <model-viewer> wrapper — rotate, zoom, auto-rotate and AR quick-look for .glb/.gltf models served from GCS. */
-export function ModelViewer({ config, label }: ModelViewerProps) {
+/** Google <model-viewer> wrapper — rotate, zoom, auto-rotate and AR quick-look for .glb/.gltf/.obj/.usdz models served from GCS. */
+export function ModelViewer({ config, label, loading = false }: ModelViewerProps) {
   const ready = useModelViewerReady();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -58,6 +59,15 @@ export function ModelViewer({ config, label }: ModelViewerProps) {
   }, [ready, config.model_3d_file]);
 
   if (!config.model_3d_file) {
+    if (loading) {
+      return (
+        <div className="flex h-full w-full items-center justify-center bg-surface">
+          <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-medium text-ink-700 shadow-sm">
+            <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading 3D model…
+          </span>
+        </div>
+      );
+    }
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted">
         <AlertCircleIcon className="h-6 w-6" aria-hidden="true" />
@@ -79,6 +89,7 @@ export function ModelViewer({ config, label }: ModelViewerProps) {
     style: { width: '100%', height: '100%', backgroundColor: '#F5F5F5', '--poster-color': '#F5F5F5' },
     ref: viewerRef
   };
+  if (config.model_3d_format?.toUpperCase() === 'USDZ') attrs['ios-src'] = config.model_3d_file;
   if (config.model_3d_poster) attrs.poster = config.model_3d_poster;
   if (config.camera_orbit) attrs['camera-orbit'] = config.camera_orbit;
   if (config.field_of_view) attrs['field-of-view'] = config.field_of_view;

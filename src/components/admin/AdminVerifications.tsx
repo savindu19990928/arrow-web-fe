@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
-import { CheckCircle2Icon, ExternalLinkIcon, FileTextIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2Icon, DownloadIcon, FileTextIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { api, asList } from '../../utils/api';
+import { api, asList, downloadBankSlip, fetchBankSlipObjectUrl } from '../../utils/api';
 import { errorMessage } from '../../utils/apiError';
 import { formatDate, formatLKR } from '../../utils/format';
 import { useApi } from '../../hooks/useApi';
+import { useAuth } from '../../contexts/AuthContext';
 import { Spinner } from '../ui/Spinner';
 import { ErrorState } from '../ui/ErrorState';
 import { EmptyState } from '../ui/EmptyState';
 import type { AdminPayment, Paginated } from '../../types/api';
 
 export function AdminVerifications() {
+  const { canVerifyBankSlip } = useAuth();
   const { data, loading, error, reload } = useApi(() => api<Paginated<AdminPayment>>('/api/admin/payments/pending-verifications/'));
   const queue = asList(data);
   const [selected, setSelected] = useState<AdminPayment | null>(null);
@@ -18,7 +20,36 @@ export function AdminVerifications() {
   const [busy, setBusy] = useState(false);
 
   const current = selected ?? queue[0] ?? null;
-  const isPdf = current?.bank_slip_image?.toLowerCase().endsWith('.pdf');
+  const urlLooksPdf = /\.pdf(?:$|\?)/i.test(current?.bank_slip_image ?? '');
+  const [slipPreview, setSlipPreview] = useState<{ id: number; url: string; isPdf: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!current?.id || !current.bank_slip_image) {
+      setSlipPreview(null);
+      return;
+    }
+    let cancelled = false;
+    let createdUrl: string | null = null;
+    fetchBankSlipObjectUrl(current.id)
+      .then((res) => {
+        if (cancelled) {
+          URL.revokeObjectURL(res.url);
+          return;
+        }
+        createdUrl = res.url;
+        setSlipPreview({ id: current.id, url: res.url, isPdf: res.isPdf });
+      })
+      .catch(() => {
+        if (!cancelled) setSlipPreview(null);
+      });
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [current?.id, current?.bank_slip_image]);
+
+  const activeSlipUrl = slipPreview?.id === current?.id ? slipPreview.url : current?.bank_slip_image ?? null;
+  const isPdf = slipPreview?.id === current?.id ? slipPreview.isPdf : urlLooksPdf;
 
   const verify = async (action: 'APPROVE' | 'REJECT') => {
     if (!current) return;
@@ -92,45 +123,71 @@ export function AdminVerifications() {
         </dl>
 
         <div className="mt-6 overflow-hidden rounded-2xl bg-surface">
-          {current.bank_slip_image ?
-          isPdf ?
-          <a href={current.bank_slip_image} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-5 text-sm font-semibold">
-                <FileTextIcon className="h-6 w-6" aria-hidden="true" /> Open PDF slip <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />
-              </a> :
-
-          <a href={current.bank_slip_image} target="_blank" rel="noreferrer" aria-label="Open slip in a new tab">
-                <img src={current.bank_slip_image} alt={`Deposit slip for ${current.order_number}`} className="max-h-[420px] w-full object-contain" />
-              </a> :
-
-
-          <p className="p-5 text-sm text-muted">No slip image attached.</p>
-          }
+          {current.bank_slip_image && activeSlipUrl ? (
+            <div className="space-y-3">
+              {isPdf ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm font-semibold">
+                  <span className="flex items-center gap-2">
+                    <FileTextIcon className="h-6 w-6" aria-hidden="true" /> PDF deposit slip attached
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => downloadBankSlip(current.id, `bank-slip-${current.order_number}.pdf`).catch((err) => toast.error(errorMessage(err)))}
+                    className="btn-outline !px-4 !py-2 !text-xs">
+                    <DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download PDF
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <img src={activeSlipUrl} alt={`Deposit slip for ${current.order_number}`} className="max-h-[420px] w-full object-contain" />
+                  <div className="border-t border-line px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => downloadBankSlip(current.id, `bank-slip-${current.order_number}`).catch((err) => toast.error(errorMessage(err)))}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-2">
+                      <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" /> Download slip
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="p-5 text-sm text-muted">No slip image attached.</p>
+          )}
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="vf-txn" className="label">Bank transaction ID</label>
-            <input id="vf-txn" className="input" value={form.transaction_id} onChange={(e) => setForm((f) => ({ ...f, transaction_id: e.target.value }))} placeholder="From bank statement" />
-          </div>
-          <div>
-            <label htmlFor="vf-notes" className="label">Admin notes</label>
-            <input id="vf-notes" className="input" value={form.admin_notes} onChange={(e) => setForm((f) => ({ ...f, admin_notes: e.target.value }))} placeholder="Matched with statement narration…" />
-          </div>
-          {!current.bank_slip_image &&
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" className="h-4 w-4 accent-ink" checked={form.confirm_without_slip} onChange={(e) => setForm((f) => ({ ...f, confirm_without_slip: e.target.checked }))} />
-              Confirm without a slip (funds verified on statement)
-            </label>
-          }
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" className="btn-primary" disabled={busy} onClick={() => verify('APPROVE')}>
-            {busy ? 'Saving…' : 'Approve & confirm order'}
-          </button>
-          <button type="button" className="btn-outline" disabled={busy} onClick={() => verify('REJECT')}>
-            Reject slip
-          </button>
-        </div>
+        {canVerifyBankSlip ? (
+          <>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="vf-txn" className="label">Bank transaction ID</label>
+                <input id="vf-txn" className="input" value={form.transaction_id} onChange={(e) => setForm((f) => ({ ...f, transaction_id: e.target.value }))} placeholder="From bank statement" />
+              </div>
+              <div>
+                <label htmlFor="vf-notes" className="label">Admin notes</label>
+                <input id="vf-notes" className="input" value={form.admin_notes} onChange={(e) => setForm((f) => ({ ...f, admin_notes: e.target.value }))} placeholder="Matched with statement narration…" />
+              </div>
+              {!current.bank_slip_image &&
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                  <input type="checkbox" className="h-4 w-4 accent-ink" checked={form.confirm_without_slip} onChange={(e) => setForm((f) => ({ ...f, confirm_without_slip: e.target.checked }))} />
+                  Confirm without a slip (funds verified on statement)
+                </label>
+              }
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" className="btn-primary" disabled={busy} onClick={() => verify('APPROVE')}>
+                {busy ? 'Saving…' : 'Approve & confirm order'}
+              </button>
+              <button type="button" className="btn-outline" disabled={busy} onClick={() => verify('REJECT')}>
+                Reject slip
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="mt-6 rounded-xl bg-surface p-4 text-xs text-muted">
+            Read-only view. Only Admin, superusers, or legacy Staff accounts can approve or reject bank transfer slips.
+          </p>
+        )}
       </section>
     </div>);
 

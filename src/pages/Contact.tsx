@@ -3,10 +3,26 @@ import { ChevronDownIcon, ClockIcon, MailIcon, MessageCircleIcon, PhoneIcon } fr
 import { toast } from 'sonner';
 import { PageHero } from '../components/layout/PageHero';
 import { contactInfo, faqs, images } from '../data/site';
+import { useSeo } from '../hooks/useSeo';
 
 const topics = ['Product enquiry', 'Order & delivery', 'Payments', 'Returns & refunds', 'Warranty claim', 'Service & repair', 'Other'];
 
 export function Contact() {
+  useSeo({
+    title: 'Contact Us & FAQs — Arrow Ventures',
+    description:
+      'Get in touch with Arrow Ventures for e-bike advice, order tracking, warranty claims, and service bookings in Sri Lanka.',
+    canonical: '/contact',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    }
+  });
   const [form, setForm] = useState({ name: '', email: '', phone: '', topic: topics[0], message: '' });
   const [open, setOpen] = useState<number | null>(0);
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { policies, policiesLastUpdated } from '../data/policies';
 import type { Policy as PolicyDoc, PolicyBlock } from '../data/policies';
 import { PageHero } from '../components/layout/PageHero';
+import { useSeo } from '../hooks/useSeo';
 
 function RichText({ text }: {text: string;}) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -37,6 +38,11 @@ function Block({ block }: {block: PolicyBlock;}) {
 
 export function Policy({ slug }: {slug: PolicyDoc['slug'];}) {
   const policy = policies.find((p) => p.slug === slug)!;
+  useSeo({
+    title: `${policy.title} — Arrow Ventures`,
+    description: policy.summary,
+    canonical: `/${policy.slug}`
+  });
 
   return (
     <>

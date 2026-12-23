@@ -6,9 +6,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { errorMessage } from '../utils/apiError';
 import { images } from '../data/site';
 import { LogoMark } from '../components/layout/Logo';
+import { useSeo } from '../hooks/useSeo';
 
 export function Auth({ mode }: {mode: 'login' | 'register';}) {
   const { user, login, register } = useAuth();
+  useSeo({ title: mode === 'login' ? 'Sign In — Arrow Ventures' : 'Create Account — Arrow Ventures', robots: 'noindex, nofollow' });
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next') ?? '/account';
@@ -28,7 +30,7 @@ export function Auth({ mode }: {mode: 'login' | 'register';}) {
     try {
       const u = mode === 'login' ? await login(form.email, form.password) : await register(form);
       toast.success(mode === 'login' ? `Welcome back, ${u.first_name || 'rider'}!` : 'Your account is ready.');
-      navigate(u.role !== 'CUSTOMER' && next === '/account' ? '/admin' : next, { replace: true });
+      navigate((u.role !== 'CUSTOMER' || u.is_superuser) && next === '/account' ? '/admin' : next, { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {

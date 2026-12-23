@@ -25,8 +25,17 @@ export function OrderRequestForm({ order, kind, onDone, onCancel }: OrderRequest
   const [bankDetails, setBankDetails] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const maxRefund = Math.max(0, parseFloat(order.total_amount) || 0);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (kind === 'return') {
+      const parsedAmount = parseFloat(amount);
+      if (!Number.isFinite(parsedAmount) || parsedAmount < 0.01 || parsedAmount > maxRefund) {
+        toast.error(`Refund amount must be between Rs. 0.01 and Rs. ${maxRefund.toFixed(2)}.`);
+        return;
+      }
+    }
     setBusy(true);
     try {
       if (kind === 'cancel') {
@@ -66,7 +75,7 @@ export function OrderRequestForm({ order, kind, onDone, onCancel }: OrderRequest
           </div>
           <div>
             <label htmlFor="rq-amt" className="label">Refund amount (Rs.)</label>
-            <input id="rq-amt" className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <input id="rq-amt" type="number" min="0.01" max={maxRefund || undefined} step="0.01" className="input" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="rq-bank" className="label">Bank details for refund</label>

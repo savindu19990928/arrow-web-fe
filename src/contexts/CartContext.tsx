@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { api } from '../utils/api';
+import { api, syncGuestToken } from '../utils/api';
 import { errorMessage } from '../utils/apiError';
 import type { Cart } from '../types/api';
 
@@ -23,7 +23,9 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
 
   const refresh = useCallback(async () => {
     try {
-      setCart(await api<Cart>('/api/cart/'));
+      const data = await api<Cart>('/api/cart/');
+      syncGuestToken(data.guest_token);
+      setCart(data);
     } catch {
       setCart(null);
     } finally {
@@ -48,6 +50,7 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
         method: 'POST',
         body: { product_id: productId, variant_id: variantId, quantity }
       });
+      syncGuestToken(next.guest_token);
       setCart(next);
       toast.success(name ? `${name} added to cart` : 'Added to cart', {
         action: { label: 'View cart', onClick: () => window.location.href = '/cart' }
@@ -100,10 +103,13 @@ export function CartProvider({ children }: {children: React.ReactNode;}) {
 async function refreshIfPartial(next: Cart, set: (c: Cart) => void) {
   const complete = next.items.every((i) => i.product_name !== undefined);
   if (complete) {
+    syncGuestToken(next.guest_token);
     set(next);
     return;
   }
-  set(await api<Cart>('/api/cart/'));
+  const full = await api<Cart>('/api/cart/');
+  syncGuestToken(full.guest_token);
+  set(full);
 }
 
 export function useCart(): CartContextValue {

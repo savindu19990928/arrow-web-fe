@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { ArrowRightIcon, ChevronRightIcon } from 'lucide-react';
 import { api, asList } from '../../utils/api';
 import { formatDate } from '../../utils/format';
@@ -26,16 +26,16 @@ export function ReviewsSummary({ slug, average, count, onSeeAll }: ReviewsSummar
 
   return (
     <section className="border-t border-line pt-6" aria-labelledby="customer-reviews">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="customer-reviews" className="font-display text-2xl font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="customer-reviews" className="font-display text-xl font-semibold sm:text-2xl">
           Customer Reviews
         </h2>
-        <button type="button" onClick={onSeeAll} className="flex items-center gap-1.5 text-xs font-semibold hover:underline">
+        <button type="button" onClick={onSeeAll} className="flex shrink-0 items-center gap-1.5 text-xs font-semibold hover:underline">
           See All Reviews <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[150px_220px_1fr] lg:items-center">
+      <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[150px_minmax(0,1fr)] lg:grid-cols-[150px_220px_minmax(0,1fr)] lg:items-center">
         <div>
           <p className="font-display text-5xl font-bold">{average.toFixed(1)}</p>
           <div className="mt-1">
@@ -58,7 +58,7 @@ export function ReviewsSummary({ slug, average, count, onSeeAll }: ReviewsSummar
           </ul>
         </div>
 
-        <div className="relative min-w-0">
+        <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
           {loading ?
           <div className="grid gap-3 sm:grid-cols-3" aria-hidden="true">
               {[0, 1, 2].map((i) =>
@@ -69,19 +69,19 @@ export function ReviewsSummary({ slug, average, count, onSeeAll }: ReviewsSummar
           <p className="rounded-lg bg-surface px-5 py-8 text-center text-sm text-muted">No reviews yet — be the first to share your experience.</p> :
 
           <>
-              <div ref={trackRef} className="no-scrollbar flex snap-x gap-3 overflow-x-auto pr-10">
+              <div ref={trackRef} className={`no-scrollbar flex snap-x gap-3 overflow-x-auto ${reviews.length > 3 ? 'pr-10' : ''}`}>
                 {reviews.map((r) =>
               <article key={r.id} className="flex w-[78%] shrink-0 snap-start flex-col rounded-lg border border-line bg-surface/50 p-3.5 sm:w-[calc((100%-1.5rem)/3)]">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white" aria-hidden="true">
-                        {r.user_name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                        {(r.user_name || 'U').trim().split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold">{r.user_name}</p>
                         <RatingStars rating={r.rating} size="h-3 w-3" />
                       </div>
                     </div>
-                    <p className="mt-2.5 line-clamp-2 text-xs leading-snug text-ink-700">“{r.review_text}”</p>
+                    <p className="mt-2.5 line-clamp-2 break-words text-xs leading-snug text-ink-700">“{r.review_text}”</p>
                     <p className="mt-auto pt-3 text-[11px] text-muted">{formatDate(r.created_at)}</p>
                   </article>
               )}

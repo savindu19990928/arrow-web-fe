@@ -27,7 +27,7 @@ const legalLinks = [
 { label: 'Terms & Conditions', to: '/terms-and-conditions' }];
 
 
-const payments = ['Koko', 'Mintpay', 'Bank Transfer'];
+const payments = ['PayHere', 'Bank Transfer'];
 
 export function Footer() {
   const { topLevel } = useCategories();

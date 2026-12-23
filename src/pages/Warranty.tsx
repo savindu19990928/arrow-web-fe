@@ -4,8 +4,15 @@ import { XIcon } from 'lucide-react';
 import { PageHero } from '../components/layout/PageHero';
 import { claimSteps, warrantyCoverage, warrantyExclusions } from '../data/maintenance';
 import { contactInfo, images } from '../data/site';
+import { useSeo } from '../hooks/useSeo';
 
 export function Warranty() {
+  useSeo({
+    title: 'Warranty & Claims — Arrow Ventures',
+    description:
+      'View electric bicycle component warranty coverage, exclusions, and step-by-step warranty claim instructions from Arrow Ventures.',
+    canonical: '/warranty'
+  });
   return (
     <>
       <PageHero

@@ -50,8 +50,8 @@ export function ProductReviews({ productId, slug, average, count }: ProductRevie
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[320px_1fr]">
-      <div>
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="min-w-0">
         <p className="headline text-6xl">{average.toFixed(1)}</p>
         <div className="mt-2">
           <RatingStars rating={average} size="h-5 w-5" />
@@ -66,8 +66,8 @@ export function ProductReviews({ productId, slug, average, count }: ProductRevie
                 <legend className="label">Your rating</legend>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((i) =>
-                <button key={i} type="button" onClick={() => setRating(i)} aria-label={`${i} star${i > 1 ? 's' : ''}`} aria-pressed={rating === i}>
-                      <StarIcon className={`h-7 w-7 ${i <= rating ? 'fill-amber-400 text-amber-400' : 'text-line'}`} />
+                <button key={i} type="button" className="flex h-9 w-9 items-center justify-center rounded-md" onClick={() => setRating(i)} aria-label={`${i} star${i > 1 ? 's' : ''}`} aria-pressed={rating === i}>
+                      <StarIcon className={`h-6 w-6 ${i <= rating ? 'fill-amber-400 text-amber-400' : 'text-line'}`} />
                     </button>
                 )}
                 </div>
@@ -99,7 +99,7 @@ export function ProductReviews({ productId, slug, average, count }: ProductRevie
         </div>
       </div>
 
-      <div>
+      <div className="min-w-0">
         {loading ?
         <Spinner label="Loading reviews…" /> :
         error ?
@@ -116,9 +116,9 @@ export function ProductReviews({ productId, slug, average, count }: ProductRevie
           <li key={r.id} className="py-6 first:pt-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <RatingStars rating={r.rating} />
-                  <span className="font-semibold">{r.title}</span>
+                  <span className="break-words font-semibold">{r.title}</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-ink-700">{r.review_text}</p>
+                <p className="mt-2 break-words text-sm leading-relaxed text-ink-700">{r.review_text}</p>
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span className="font-medium text-ink">{r.user_name}</span>
                   {r.verified_purchase &&

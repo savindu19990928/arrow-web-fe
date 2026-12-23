@@ -31,7 +31,10 @@ export function buildHighlights(specs: Specification[], warranty: string): Highl
   const find = (re: RegExp) => specs.find((s) => re.test(s.key.toLowerCase()));
   const out: Highlight[] = [];
   const range = find(/range/);
-  if (range) out.push({ icon: 'range', label: `Up to ${maxNumber(range.value) ?? ''} km Range` });
+  if (range) {
+    const n = maxNumber(range.value);
+    out.push({ icon: 'range', label: n ? `Up to ${n} km Range` : `Range ${range.value}` });
+  }
   const speed = find(/speed/);
   if (speed) out.push({ icon: 'speed', label: `Max Speed ${speed.value}` });
   const battery = find(/battery|capacity/);
@@ -42,7 +45,7 @@ export function buildHighlights(specs: Specification[], warranty: string): Highl
     slice(0, 3 - out.length).
     forEach((s) => out.push({ icon: specIcon(s.key), label: `${s.key} ${s.value}` }));
   }
-  const years = warranty.match(/(\d+)\s*(year|month)/i);
+  const years = (warranty ?? '').match(/(\d+)\s*(year|month)/i);
   out.push({ icon: 'warranty', label: years ? `${years[1]} ${years[2][0].toUpperCase()}${years[2].slice(1).toLowerCase()} Warranty` : 'Warranty Included' });
   return out.slice(0, 4);
 }
@@ -52,7 +55,10 @@ export function buildFeatureLines(specs: Specification[]): string[] {
   return specs.slice(0, 4).map((s) => {
     const k = s.key.toLowerCase();
     if (/motor|power/.test(k)) return `Powerful ${s.value.split(/[\s,/]/)[0]} Motor`;
-    if (/range/.test(k)) return `Up to ${maxNumber(s.value)} km Range`;
+    if (/range/.test(k)) {
+      const n = maxNumber(s.value);
+      return n ? `Up to ${n} km Range` : `${s.value} Range`;
+    }
     if (/speed/.test(k)) return `Top Speed of ${s.value}`;
     if (/battery/.test(k)) return `${s.value.split(' ').slice(0, 2).join(' ')} Battery`;
     if (/charg/.test(k)) return `${s.value} Charging`;

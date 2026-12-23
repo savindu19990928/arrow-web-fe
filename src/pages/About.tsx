@@ -4,6 +4,7 @@ import { ArrowRightIcon, CircleCheckIcon, EyeIcon, GemIcon, HeadsetIcon, LeafIco
 import { PageHero } from "../components/layout/PageHero";
 import { LogoMark } from "../components/layout/Logo";
 import { aboutValues, images, whyChooseUs } from "../data/site";
+import { useSeo } from "../hooks/useSeo";
 
 const iconMap: Record<string, BoxIcon> = {
   leaf: LeafIcon,
@@ -17,6 +18,12 @@ const iconMap: Record<string, BoxIcon> = {
 const promises = ['Premium Quality Electric Cycles & Parts', 'Reliable After-Sales Support', 'Expert Advice & Guidance', 'Islandwide Delivery'];
 
 export function About() {
+  useSeo({
+    title: 'About Arrow Ventures — Electric Mobility in Sri Lanka',
+    description:
+      'Learn about Arrow Ventures, our mission for clean and reliable e-mobility across Sri Lanka, and our quality assurance and after-sales support.',
+    canonical: '/about'
+  });
   return (
     <>
       <PageHero title="About" accent="Us" subtitle="Driving a greener, smarter and more connected Sri Lanka." image={images.aboutHero} crumbs={[{ label: 'About Us' }]} />

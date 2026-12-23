@@ -17,7 +17,19 @@ const tone: Record<string, string> = {
   FAILED: 'bg-red-100 text-red-900',
   CHARGEDBACK: 'bg-red-100 text-red-900',
   RETURNED: 'bg-zinc-200 text-zinc-800',
-  REFUNDED: 'bg-zinc-200 text-zinc-800'
+  REFUNDED: 'bg-zinc-200 text-zinc-800',
+  ACTIVE: 'bg-emerald-100 text-emerald-900',
+  SCHEDULED: 'bg-sky-100 text-sky-900',
+  EXPIRED: 'bg-zinc-200 text-zinc-800',
+  DISABLED: 'bg-zinc-200 text-zinc-800',
+  INACTIVE: 'bg-zinc-200 text-zinc-800',
+  ADMIN: 'bg-ink text-white',
+  MANAGER: 'bg-indigo-100 text-indigo-900',
+  STOCK_MANAGER: 'bg-amber-100 text-amber-900',
+  ORDER_MANAGER: 'bg-sky-100 text-sky-900',
+  CUSTOM: 'bg-purple-100 text-purple-900',
+  STAFF: 'bg-slate-200 text-slate-900',
+  CUSTOMER: 'bg-surface text-muted'
 };
 
 export function StatusBadge({ status }: {status: string;}) {

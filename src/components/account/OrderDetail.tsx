@@ -24,7 +24,7 @@ export function OrderDetail() {
   if (error || !order) return <ErrorState message={error ?? 'Order not found.'} onRetry={reload} />;
 
   const canCancel = ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(order.status);
-  const canReturn = order.status === 'DELIVERED';
+  const canReturn = order.status === 'DELIVERED' && order.payment_status === 'SUCCESSFUL';
   const needsPayment = order.payment_status === 'PENDING' || order.payment_status === 'FAILED';
 
   const invoice = async () => {

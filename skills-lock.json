@@ -6,6 +6,146 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
+    },
+    "seo-aeo-best-practices": {
+      "commit": "28fe93318e5017f51b8e867afd8236745be93db5",
+      "computedHash": "3dd0a23b819eb148b81ebc609dfe0827491018591afc0c35dc0401013300b5a1",
+      "skillPath": "skills/seo-aeo-best-practices/SKILL.md",
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github"
+    },
+    "threejs-animation": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "4a66c1ac0d29850182cb7df0c5f38e207eefe8efb154a27dd7a23228d747e461",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-asset-pipeline": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "c018f6898dc67bcdc914ae1b67e640e65d15f4f6c07d9aff2cf00e08d8370d60",
+      "skillPath": "skills/threejs-asset-pipeline/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-audio": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "7eac8096ec042a79a2be908b0d8631cb8c930f53aebdd8bd3361cd68bd790185",
+      "skillPath": "skills/threejs-audio/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-exporters": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "88369f7090ae3d8405e8925e7cb0da3c93d7a39100392d21a068b1721bb5eb53",
+      "skillPath": "skills/threejs-exporters/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-fundamentals": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "a25970ef2e38e7a4021554cf370298707ca6f1d7e2e3f198ade42101e61361b3",
+      "skillPath": "skills/threejs-fundamentals/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-geometry": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "9696cfca4dde395e55f519606a2b781dad28ae924012b2ee8d08381aa867f93a",
+      "skillPath": "skills/threejs-geometry/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-interaction": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "568f796dbccee54c3247f2d5e204cd169723a166e28cdf85b0f49f0d50010c68",
+      "skillPath": "skills/threejs-interaction/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-labels": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "20d0148b2f3d2be45268bd745fd8e85e103c4b1ad3f8c93bb799f652c3f76ff8",
+      "skillPath": "skills/threejs-labels/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-lighting": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "65ef659950ff6aae04bf30d6551a8b6e96b8056e7b8700aaae47ed3fbf6f3c43",
+      "skillPath": "skills/threejs-lighting/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-loaders": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "f0f620ab71df90e533846b996d9e2f4eb074d692df81435c2eafce9d846c13b9",
+      "skillPath": "skills/threejs-loaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-materials": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "c21d2a99cd445c82f427ec8eb2ffae0478bbe79c596039c1a623c7683c92e53b",
+      "skillPath": "skills/threejs-materials/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-performance": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "15a18a4d2751dff8420bfcf6c008ee844da1a9a3a80915ed27dbde17825c01e2",
+      "skillPath": "skills/threejs-performance/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-physics": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "fba9a6d8d00c66f0b05433edebf2d77f6b643f4229960f0a8e554c67f23d4a18",
+      "skillPath": "skills/threejs-physics/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "d6560fbdb33b0c8e8053ec03013b3140fdd18f407f84465cc0c159e358819946",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "411b1dedc59b52066f5ceac9b6b3c3a711e38f77c5f211c3cd5e0eeedde70a22",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-shaders": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "586a3213ff8bed0815d84cdd13873793670650d390a7e805de0b9f46e1bb4c6c",
+      "skillPath": "skills/threejs-shaders/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-textures": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "ce302034db433bce13cb4c96a5cac6a772041571ee8485a1471fabeeb7f19123",
+      "skillPath": "skills/threejs-textures/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-webxr": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "fec400681a33db8d41284c9ff2321c1bdbffd421a63e7a0eaf91dbd969356598",
+      "skillPath": "skills/threejs-webxr/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     }
   },
   "version": 2

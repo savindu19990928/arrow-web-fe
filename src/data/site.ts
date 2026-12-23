@@ -39,13 +39,12 @@ export const images = {
   workshop: "/7d6165b0-3ec9-4f37-9e08-2a3aabfdcb48.jpg",
   hillCountry: "/10819625-dee5-4bff-b4c3-28fea5492f82.jpg",
   aboutHero: "/10819625-dee5-4bff-b4c3-28fea5492f82.jpg",
-  story: "/027acfa2-65ce-4be6-8f61-71f2fdc69996.jpg",
-  riderVideo: "/10819625-dee5-4bff-b4c3-28fea5492f82.jpg"
+  story: "/027acfa2-65ce-4be6-8f61-71f2fdc69996.jpg"
 };
 
 export const whyArrow = [
 { title: 'Free islandwide delivery', text: 'On every order of LKR 100,000 or more. A flat LKR 2,500 below that.', icon: 'truck' },
-{ title: 'Pay your way', text: 'Split with Koko or Mintpay, or pay by bank transfer — verified by our finance team.', icon: 'wallet' },
+{ title: 'Pay your way', text: 'Pay securely online with PayHere, or by direct bank transfer — verified by our finance team.', icon: 'wallet' },
 { title: 'Warranty you can read', text: 'Coverage is printed on every product page and on your invoice.', icon: 'shield' },
 { title: 'Serviced in Sri Lanka', text: 'Book maintenance and repairs with technicians who know our roads.', icon: 'wrench' }] as
 const;
@@ -82,7 +81,7 @@ export const faqs = [
 },
 {
   q: 'Which payment options can I use?',
-  a: 'You can pay with Koko or Mintpay (buy now, pay later in instalments), or by direct bank transfer. Bank transfers are confirmed once our team verifies your deposit slip.'
+  a: 'You can pay securely online via PayHere (Visa, MasterCard, AMEX, mobile wallets and LankaQR), or by direct bank transfer. Bank transfers are confirmed once our team verifies your deposit slip.'
 },
 {
   q: 'Can I track my order without an account?',

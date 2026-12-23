@@ -1,23 +1,42 @@
 import React, { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon, ExternalLinkIcon, Loader2Icon, UploadIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { api } from '../../utils/api';
+import { api, getGuestOrderToken } from '../../utils/api';
 import { errorMessage } from '../../utils/apiError';
 import { formatLKR } from '../../utils/format';
 import { loadPayHereSdk, openPayHereCheckout } from '../../utils/payhere';
 import type { BankDetails, PaymentInit, PaymentMethod } from '../../types/api';
+
+const MAX_BANK_SLIP_BYTES = 5 * 1024 * 1024;
+const ALLOWED_SLIP_EXT = /\.(jpe?g|png|pdf)$/i;
+const PAYHERE_ALLOWED_HOSTS = new Set([
+  'www.arrowventures.lk',
+  'arrowventures.lk',
+  'api.arrowventures.lk',
+  'arrowapi-813344430767.asia-southeast1.run.app'
+]);
+
+function canSendRedirectUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  if (import.meta.env.DEV && (host === 'localhost' || host === '127.0.0.1')) {
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  }
+  return url.protocol === 'https:' && PAYHERE_ALLOWED_HOSTS.has(host);
+}
 
 interface PaymentPanelProps {
   orderNumber: string;
   method: PaymentMethod;
   amount: string;
   contact?: string;
+  guestOrderToken?: string | null;
   onPaid?: () => void;
 }
 
 type Stage = 'idle' | 'starting' | 'simulate' | 'paid' | 'failed' | 'slip-sent';
 
-export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: PaymentPanelProps) {
+export function PaymentPanel({ orderNumber, method, amount, contact, guestOrderToken, onPaid }: PaymentPanelProps) {
+  const effectiveGuestToken = guestOrderToken ?? getGuestOrderToken(orderNumber);
   const [stage, setStage] = useState<Stage>(() => {
     if (typeof window === 'undefined') return 'idle';
     const paymentState = new URLSearchParams(window.location.search).get('payment');
@@ -33,7 +52,7 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
   const [slip, setSlip] = useState({ reference: '', date: new Date().toISOString().slice(0, 10), bankName: '', file: null as File | null });
   const [sending, setSending] = useState(false);
   const isPayHere = method === 'PAYHERE' || method === 'CARD_ONLINE';
-  const provider = isPayHere ? 'PayHere' : method === 'KOKO' ? 'Koko' : method === 'MINTPAY' ? 'Mintpay' : 'Bank transfer';
+  const provider = isPayHere ? 'PayHere' : 'Bank transfer';
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -62,14 +81,16 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
       returnUrl.searchParams.set('payment', 'success');
       const cancelUrl = new URL(window.location.href);
       cancelUrl.searchParams.set('payment', 'cancel');
+      const includeRedirects = isPayHere && canSendRedirectUrl(returnUrl) && canSendRedirectUrl(cancelUrl);
 
       const res = await api<PaymentInit>('/api/payments/initiate/', {
         method: 'POST',
+        headers: effectiveGuestToken ? { 'X-Guest-Order-Token': effectiveGuestToken } : undefined,
         body: {
           order_number: orderNumber,
           payment_method: method,
           ...(contact ? { contact } : {}),
-          ...(isPayHere ? { return_url: returnUrl.toString(), cancel_url: cancelUrl.toString() } : {})
+          ...(includeRedirects ? { return_url: returnUrl.toString(), cancel_url: cancelUrl.toString() } : {})
         }
       });
       setInit(res);
@@ -121,6 +142,14 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
       toast.error('Please attach your deposit slip.');
       return;
     }
+    if (!ALLOWED_SLIP_EXT.test(slip.file.name)) {
+      toast.error('Deposit slip must be a .jpg, .jpeg, .png, or .pdf file.');
+      return;
+    }
+    if (slip.file.size > MAX_BANK_SLIP_BYTES) {
+      toast.error('Deposit slip must be 5 MB or smaller.');
+      return;
+    }
     setSending(true);
     const form = new FormData();
     form.append('order_number', orderNumber);
@@ -128,8 +157,13 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
     form.append('deposit_date', slip.date);
     form.append('bank_name', slip.bankName);
     form.append('bank_slip_image', slip.file);
+    if (contact) form.append('contact', contact);
     try {
-      const res = await api<{message: string;}>('/api/payments/bank-transfer/submit-slip/', { method: 'POST', form });
+      const res = await api<{message: string;}>('/api/payments/bank-transfer/submit-slip/', {
+        method: 'POST',
+        form,
+        headers: effectiveGuestToken ? { 'X-Guest-Order-Token': effectiveGuestToken } : undefined
+      });
       toast.success(res.message);
       setStage('slip-sent');
       onPaid?.();
@@ -199,7 +233,7 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
           </div>
           <label htmlFor="slip-file" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line p-4 text-sm hover:border-ink sm:col-span-3">
             <UploadIcon className="h-5 w-5" aria-hidden="true" />
-            <span className="min-w-0 flex-1 break-words">{slip.file ? slip.file.name : 'Choose slip image or PDF (.jpg, .png, .pdf)'}</span>
+            <span className="min-w-0 flex-1 break-words">{slip.file ? slip.file.name : 'Choose slip image or PDF (.jpg, .png, .pdf · max 5 MB)'}</span>
             <input id="slip-file" type="file" accept=".jpg,.jpeg,.png,.pdf" className="sr-only" onChange={(e) => setSlip((s) => ({ ...s, file: e.target.files?.[0] ?? null }))} />
           </label>
           <button type="submit" className="btn-primary w-full !whitespace-normal text-center sm:col-span-3 sm:w-fit" disabled={sending}>
@@ -214,12 +248,7 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
     <section className="rounded-2xl border border-line p-6" aria-labelledby="gw-h">
       <h2 id="gw-h" className="font-display text-2xl font-semibold">Pay with {provider}</h2>
       <p className="mt-1 text-sm text-muted">
-        {isPayHere ?
-        <>Pay <strong className="text-ink">{formatLKR(amount)}</strong> securely via PayHere (Visa, MasterCard, AMEX, mobile wallets &amp; LankaQR).</> :
-        method === 'MINTPAY' ?
-        <>Split <strong className="text-ink">{formatLKR(amount)}</strong> into 3 instalments of {formatLKR(parseFloat(amount) / 3)}.</> :
-        <>Pay <strong className="text-ink">{formatLKR(amount)}</strong> in easy instalments with Koko.</>
-        }
+        Pay <strong className="text-ink">{formatLKR(amount)}</strong> securely via PayHere (Visa, MasterCard, AMEX, mobile wallets &amp; LankaQR).
       </p>
       {dismissNotice && stage === 'idle' && <p className="mt-3 text-sm text-muted">Checkout was cancelled before payment completed. You can try again below.</p>}
       {stage === 'failed' && <p className="mt-3 text-sm font-medium text-sale">The payment didn't go through. You can try again.</p>}
@@ -235,7 +264,7 @@ export function PaymentPanel({ orderNumber, method, amount, contact, onPaid }: P
 
       <button type="button" className="btn-primary mt-5" onClick={startGateway} disabled={stage === 'starting'}>
           {stage === 'starting' ? <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />}
-          {isPayHere ? `Pay with PayHere` : `Continue to ${provider}`}
+          Pay with PayHere
         </button>
       }
     </section>);

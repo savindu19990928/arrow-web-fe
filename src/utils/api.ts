@@ -11,7 +11,8 @@ export const API_BASE_URL = (
 const KEYS = {
   access: 'av_access',
   refresh: 'av_refresh',
-  guest: 'arrow_guest_token'
+  guest: 'arrow_guest_token',
+  guestOrderTokens: 'av_guest_order_tokens'
 };
 
 type QueryValue = string | number | boolean | null | undefined;
@@ -21,6 +22,7 @@ export interface RequestOptions {
   body?: unknown;
   form?: FormData;
   query?: Record<string, QueryValue>;
+  headers?: Record<string, string>;
 }
 
 export const tokens = {
@@ -44,16 +46,51 @@ export function getGuestToken(): string {
   let token = localStorage.getItem(KEYS.guest);
   if (!token) {
     token =
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto ?
-    crypto.randomUUID() :
-    `${Math.random().toString(16).slice(2)}${Date.now().toString(16)}`;
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Math.random().toString(16).slice(2)}${Date.now().toString(16)}`;
     localStorage.setItem(KEYS.guest, token);
   }
   return token;
 }
 
+export function syncGuestToken(serverToken?: string | null) {
+  if (!serverToken || tokens.access) return;
+  if (localStorage.getItem(KEYS.guest) !== serverToken) {
+    localStorage.setItem(KEYS.guest, serverToken);
+  }
+}
+
 export function resetGuestToken() {
   localStorage.removeItem(KEYS.guest);
+}
+
+function readGuestOrderTokenMap(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(KEYS.guestOrderTokens);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveGuestOrderToken(orderNumber: string, token?: string | null) {
+  if (!orderNumber || !token) return;
+  const key = orderNumber.trim().toUpperCase();
+  const map = readGuestOrderTokenMap();
+  map[key] = token;
+  try {
+    localStorage.setItem(KEYS.guestOrderTokens, JSON.stringify(map));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+export function getGuestOrderToken(orderNumber?: string | null): string | null {
+  if (!orderNumber) return null;
+  const key = orderNumber.trim().toUpperCase();
+  return readGuestOrderTokenMap()[key] ?? null;
 }
 
 function buildQuery(query?: Record<string, QueryValue>): URLSearchParams {
@@ -65,12 +102,17 @@ function buildQuery(query?: Record<string, QueryValue>): URLSearchParams {
   return params;
 }
 
-function headers(isForm: boolean): HeadersInit {
+function headers(isForm: boolean, extra?: Record<string, string>): HeadersInit {
   const h: Record<string, string> = { Accept: 'application/json' };
   if (!isForm) h['Content-Type'] = 'application/json';
   const access = tokens.access;
   if (access) h.Authorization = `Bearer ${access}`;
   h['X-Guest-Token'] = getGuestToken();
+  if (extra) {
+    Object.entries(extra).forEach(([k, v]) => {
+      if (v) h[k] = v;
+    });
+  }
   return h;
 }
 
@@ -79,7 +121,7 @@ async function send(path: string, opts: RequestOptions, params: URLSearchParams)
   try {
     return await fetch(`${API_BASE_URL}${path}${qs ? `?${qs}` : ''}`, {
       method: opts.method ?? 'GET',
-      headers: headers(Boolean(opts.form)),
+      headers: headers(Boolean(opts.form), opts.headers),
       body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined)
     });
   } catch {
@@ -101,19 +143,39 @@ async function tryRefresh(): Promise<boolean> {
           body: JSON.stringify({ refresh })
         });
         if (!res.ok) return false;
-        const data = (await res.json()) as {access?: string;data?: {access?: string;};};
+        const data = (await res.json()) as {
+          access?: string;
+          refresh?: string;
+          data?: { access?: string; refresh?: string };
+        };
         const access = data.access ?? data.data?.access;
+        const rotatedRefresh = data.refresh ?? data.data?.refresh;
         if (!access) return false;
-        tokens.set(access);
+        tokens.set(access, rotatedRefresh);
         return true;
       } catch {
         return false;
       } finally {
-        setTimeout(() => refreshing = null, 0);
+        setTimeout(() => {
+          refreshing = null;
+        }, 0);
       }
     })();
   }
   return refreshing;
+}
+
+function handleRevokedAuth() {
+  tokens.clear();
+  window.dispatchEvent(new Event('av:auth-expired'));
+}
+
+function rateLimitMessage(res: Response): string {
+  const retryAfter = res.headers.get('Retry-After');
+  if (retryAfter && /^\d+$/.test(retryAfter.trim())) {
+    return `Too many requests. Please wait ${retryAfter.trim()} seconds and try again.`;
+  }
+  return 'Too many requests. Please wait a moment and try again.';
 }
 
 function firstFieldError(errors: unknown): string | undefined {
@@ -133,18 +195,21 @@ async function parse<T>(res: Response): Promise<T> {
     try {
       data = JSON.parse(text) as Record<string, unknown>;
     } catch {
-      if (!res.ok) throw new ApiError(res.status, `The server returned an unexpected response (${res.status}).`);
+      if (!res.ok) {
+        const msg = res.status === 429 ? rateLimitMessage(res) : `The server returned an unexpected response (${res.status}).`;
+        throw new ApiError(res.status, msg);
+      }
       return text as unknown as T;
     }
   }
   if (!res.ok) {
-    const errors = data.errors as Record<string, string[]> | undefined ?? undefined;
+    const errors = (data.errors as Record<string, string[]> | undefined) ?? undefined;
     const detail =
-    typeof data.detail === 'string' && data.detail ||
-    typeof data.message === 'string' && data.message ||
-    firstFieldError(errors) ||
-    firstFieldError(data) ||
-    `Request failed (${res.status})`;
+      (typeof data.detail === 'string' && data.detail) ||
+      (typeof data.message === 'string' && data.message) ||
+      firstFieldError(errors) ||
+      firstFieldError(data) ||
+      (res.status === 429 ? rateLimitMessage(res) : `Request failed (${res.status})`);
     throw new ApiError(res.status, detail, errors);
   }
   return data as T;
@@ -152,14 +217,19 @@ async function parse<T>(res: Response): Promise<T> {
 
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const params = buildQuery(opts.query);
+  const hadAccess = Boolean(tokens.access);
   let res = await send(path, opts, params);
-  if (res.status === 401 && path !== '/api/auth/refresh/' && path !== '/api/auth/login/' && (await tryRefresh())) {
-    res = await send(path, opts, params);
+  const isAuthEndpoint =
+    path === '/api/auth/refresh/' || path === '/api/auth/login/' || path === '/api/auth/register/';
+  if (res.status === 401 && !isAuthEndpoint && (hadAccess || Boolean(tokens.refresh))) {
+    if (await tryRefresh()) {
+      res = await send(path, opts, params);
+    } else if (hadAccess) {
+      handleRevokedAuth();
+    }
   }
   const issuedGuest = res.headers.get('X-Guest-Token');
-  if (issuedGuest && !tokens.access && issuedGuest !== localStorage.getItem(KEYS.guest)) {
-    localStorage.setItem(KEYS.guest, issuedGuest);
-  }
+  if (issuedGuest) syncGuestToken(issuedGuest);
   return parse<T>(res);
 }
 
@@ -168,41 +238,136 @@ export function asList<T>(data: T[] | Paginated<T> | null | undefined): T[] {
   return Array.isArray(data) ? data : data.results ?? [];
 }
 
-async function downloadBlob(path: string, query: Record<string, QueryValue>, filename: string, accept: string) {
+async function fetchAuthorizedBlob(
+  path: string,
+  query: Record<string, QueryValue>,
+  accept: string,
+  extraHeaders?: Record<string, string>
+): Promise<{ blob: Blob; contentType: string; filename?: string }> {
   const qs = buildQuery(query).toString();
   const url = `${API_BASE_URL}${path}${qs ? `?${qs}` : ''}`;
-  const doFetch = () =>
-  fetch(url, {
-    headers: {
+  const doFetch = () => {
+    const h: Record<string, string> = {
       Accept: accept,
       'X-Guest-Token': getGuestToken(),
       ...(tokens.access ? { Authorization: `Bearer ${tokens.access}` } : {})
+    };
+    if (extraHeaders) {
+      Object.entries(extraHeaders).forEach(([k, v]) => {
+        if (v) h[k] = v;
+      });
     }
-  });
+    return fetch(url, { headers: h });
+  };
+
+  const hadAccess = Boolean(tokens.access);
   let res = await doFetch().catch(() => null);
-  if (res && res.status === 401 && (await tryRefresh())) res = await doFetch().catch(() => null);
+  if (res && res.status === 401 && (hadAccess || Boolean(tokens.refresh))) {
+    if (await tryRefresh()) {
+      res = await doFetch().catch(() => null);
+    } else if (hadAccess) {
+      handleRevokedAuth();
+    }
+  }
   if (!res) throw new ApiError(0, "We couldn't reach the Arrow Ventures store.");
-  if (!res.ok) throw new ApiError(res.status, 'Download failed. Please try again.');
+  if (!res.ok) {
+    if (res.status === 429) throw new ApiError(429, rateLimitMessage(res));
+    if (res.status === 401) throw new ApiError(401, 'Unauthorized. Please sign in or use the guest order token from checkout.');
+    if (res.status === 403) throw new ApiError(403, 'You do not have permission to download this file.');
+    throw new ApiError(res.status, 'Download failed. Please try again.');
+  }
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
   const blob = await res.blob();
+  return {
+    blob,
+    contentType: res.headers.get('Content-Type') ?? blob.type,
+    filename: match?.[1]
+  };
+}
+
+async function downloadBlob(
+  path: string,
+  query: Record<string, QueryValue>,
+  filename: string,
+  accept: string,
+  extraHeaders?: Record<string, string>
+) {
+  const { blob, filename: serverFilename } = await fetchAuthorizedBlob(path, query, accept, extraHeaders);
   const href = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = href;
-  a.download = filename;
+  a.download = serverFilename || filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
 
-export function downloadInvoice(orderId: number, orderNumber: string, contact?: string): Promise<void> {
-  return downloadBlob(`/api/orders/${orderId}/invoice/`, { contact }, `Invoice_${orderNumber}.pdf`, 'application/pdf');
+/**
+ * Downloads an order invoice PDF.
+ * - Authenticated users use GET /api/orders/{id}/invoice/ with Bearer JWT.
+ * - Guests MUST use GET /api/orders/by-number/{order_number}/invoice/ with X-Guest-Order-Token header.
+ */
+export function downloadInvoice(orderId: number, orderNumber: string, guestOrderToken?: string | null): Promise<void> {
+  if (tokens.access) {
+    return downloadBlob(`/api/orders/${orderId}/invoice/`, {}, `Invoice_${orderNumber}.pdf`, 'application/pdf');
+  }
+  const token = guestOrderToken ?? getGuestOrderToken(orderNumber);
+  if (!token) {
+    return Promise.reject(
+      new ApiError(
+        401,
+        'Guest invoice downloads require the secure order token issued during checkout in this browser.'
+      )
+    );
+  }
+  return downloadBlob(
+    `/api/orders/by-number/${encodeURIComponent(orderNumber)}/invoice/`,
+    {},
+    `Invoice_${orderNumber}.pdf`,
+    'application/pdf',
+    { 'X-Guest-Order-Token': token }
+  );
 }
 
-export function downloadReportCsv(slug: string, range: Record<string, string>): Promise<void> {
+export function downloadBankSlip(
+  paymentId: number,
+  fallbackFilename = `bank-slip-${paymentId}`,
+  guestOrderToken?: string | null
+): Promise<void> {
+  return downloadBlob(
+    `/api/payments/${paymentId}/bank-slip/`,
+    {},
+    fallbackFilename,
+    '*/*',
+    guestOrderToken ? { 'X-Guest-Order-Token': guestOrderToken } : undefined
+  );
+}
+
+export async function fetchBankSlipObjectUrl(
+  paymentId: number,
+  guestOrderToken?: string | null
+): Promise<{ url: string; contentType: string; isPdf: boolean }> {
+  const { blob, contentType, filename } = await fetchAuthorizedBlob(
+    `/api/payments/${paymentId}/bank-slip/`,
+    {},
+    '*/*',
+    guestOrderToken ? { 'X-Guest-Order-Token': guestOrderToken } : undefined
+  );
+  const isPdf = /pdf/i.test(contentType) || /\.pdf$/i.test(filename ?? '');
+  return { url: URL.createObjectURL(blob), contentType, isPdf };
+}
+
+export function downloadReportCsv(slug: string, range?: Record<string, string>): Promise<void> {
+  const filename =
+    range?.start_date || range?.end_date
+      ? `${slug}_${range.start_date ?? ''}_${range.end_date ?? ''}.csv`
+      : `${slug}_report.csv`;
   return downloadBlob(
     `/api/admin/reports/${slug}/`,
-    { ...range, export: 'csv' },
-    `${slug}_${range.start_date ?? ''}_${range.end_date ?? ''}.csv`,
+    { ...(range ?? {}), export: 'csv' },
+    filename,
     'text/csv'
   );
 }

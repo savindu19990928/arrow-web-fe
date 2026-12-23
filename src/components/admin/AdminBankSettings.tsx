@@ -19,8 +19,8 @@ const fields: {k: keyof BankAccount;label: string;}[] = [
 
 
 export function AdminBankSettings() {
-  const { user } = useAuth();
-  const canEdit = user?.role === 'ADMIN';
+  const { isAdmin } = useAuth();
+  const canEdit = isAdmin;
   const { data, loading, error, reload } = useApi(() => api<BankDetails>('/api/admin/payments/bank-details/'));
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [instructions, setInstructions] = useState('');

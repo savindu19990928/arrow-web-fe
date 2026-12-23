@@ -2,19 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckIcon, Loader2Icon, LockIcon, TagIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { api, getGuestToken } from '../utils/api';
+import { api, getGuestToken, saveGuestOrderToken } from '../utils/api';
 import { errorMessage } from '../utils/apiError';
 import { formatLKR } from '../utils/format';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useSeo } from '../hooks/useSeo';
 import { Spinner } from '../components/ui/Spinner';
 import { VariantColorInfo } from '../components/product/VariantColorInfo';
 import type { Address, CouponResult, Order, PaymentConfig, PaymentMethod } from '../types/api';
 
 const paymentOptions: {value: PaymentMethod;label: string;text: string;}[] = [
 { value: 'PAYHERE', label: 'PayHere', text: 'Pay securely by Visa, MasterCard, AMEX, eZ Cash, Genie or LankaQR.' },
-{ value: 'KOKO', label: 'Koko', text: 'Buy now, pay later in 3 interest-free instalments.' },
-{ value: 'MINTPAY', label: 'Mintpay', text: 'Split into 3 payments with Mintpay.' },
 { value: 'BANK_TRANSFER', label: 'Direct bank transfer', text: 'Transfer to our account and upload your slip. Confirmed after verification.' }];
 
 
@@ -32,6 +31,7 @@ const emptyShipping = {
 export function Checkout() {
   const { cart, loading, refresh } = useCart();
   const { user } = useAuth();
+  useSeo({ title: 'Checkout — Arrow Ventures', robots: 'noindex, nofollow' });
   const navigate = useNavigate();
   const [guest, setGuest] = useState({ guest_name: '', guest_email: '', guest_phone: '' });
   const [shipping, setShipping] = useState(emptyShipping);
@@ -154,7 +154,17 @@ export function Checkout() {
           delivery_notes: notes
         }
       });
-      sessionStorage.setItem('av_last_order', JSON.stringify({ order, contact: user?.email ?? (guest.guest_email || guest.guest_phone) }));
+      if (!user && order.guest_access_token) {
+        saveGuestOrderToken(order.order_number, order.guest_access_token);
+      }
+      sessionStorage.setItem(
+        'av_last_order',
+        JSON.stringify({
+          order,
+          contact: user?.email ?? (guest.guest_email || guest.guest_phone),
+          guestOrderToken: !user ? order.guest_access_token ?? null : null
+        })
+      );
       await refresh();
       navigate('/checkout/complete');
     } catch (err) {

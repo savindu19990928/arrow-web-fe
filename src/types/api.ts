@@ -1,4 +1,11 @@
-export type Role = 'CUSTOMER' | 'ADMIN' | 'STAFF';
+export type Role =
+'CUSTOMER' |
+'ADMIN' |
+'MANAGER' |
+'STOCK_MANAGER' |
+'ORDER_MANAGER' |
+'CUSTOM' |
+'STAFF';
 
 export interface User {
   id: number;
@@ -10,7 +17,140 @@ export interface User {
   profile_photo?: string | null;
   is_verified?: boolean;
   is_staff?: boolean;
+  is_superuser?: boolean;
+  last_login?: string | null;
   created_at?: string;
+}
+
+export type ResourceCode =
+'products' |
+'categories' |
+'brands' |
+'orders' |
+'reviews' |
+'promotions' |
+'coupons' |
+'notifications' |
+'stock' |
+'payments' |
+'reports' |
+'stock_reports';
+
+export type CrudAction = 'view' | 'create' | 'update' | 'delete';
+
+export interface CrudFlags {
+  view: boolean;
+  create: boolean;
+  update: boolean;
+  delete: boolean;
+}
+
+export type PermissionMatrix = Record<ResourceCode, CrudFlags>;
+
+export interface AdminPermissionGroupSummary {
+  id: number;
+  name: string;
+}
+
+export interface AdminPermissionsMe {
+  user_id: number;
+  email: string;
+  role: Role;
+  is_superuser: boolean;
+  is_admin: boolean;
+  groups: AdminPermissionGroupSummary[];
+  permissions: PermissionMatrix;
+  accessible_reports: string[];
+}
+
+export interface PermissionCatalogResource {
+  code: ResourceCode;
+  label: string;
+  read_only: boolean;
+  deletable: boolean;
+  allowed_actions: CrudAction[];
+}
+
+export interface PermissionCatalog {
+  resources: PermissionCatalogResource[];
+  all_resource_codes: ResourceCode[];
+  role_templates: Record<string, Record<string, CrudAction[]>>;
+  ethical_rules: Record<string, string>;
+}
+
+export interface ResourcePermissionRule {
+  id?: number;
+  user?: number | null;
+  group?: number | null;
+  resource: ResourceCode;
+  can_view: boolean;
+  can_create: boolean;
+  can_update: boolean;
+  can_delete: boolean;
+}
+
+export interface AdminPermissionGroup {
+  id: number;
+  name: string;
+  description: string;
+  member_ids: number[];
+  members_summary: {id: number;email: string;role: Role;}[];
+  permissions: ResourcePermissionRule[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminUser extends User {
+  is_active: boolean;
+  is_superuser: boolean;
+  permission_group_ids: number[];
+  permission_groups: AdminPermissionGroupSummary[];
+  effective_permissions: PermissionMatrix;
+  last_login: string | null;
+}
+
+export interface AeoFaq {
+  question: string;
+  answer: string;
+}
+
+export interface SeoComputed {
+  meta_title?: string;
+  meta_description?: string;
+  meta_keywords?: string;
+  canonical_url?: string;
+  robots?: string;
+  open_graph?: Record<string, string | null>;
+  twitter_card?: Record<string, string | null>;
+  aeo?: {
+    summary?: string;
+    faqs?: AeoFaq[];
+    highlights?: string[];
+  };
+  json_ld?: Record<string, unknown>;
+}
+
+export interface SeoAeoInput {
+  meta_title?: string;
+  meta_description?: string;
+  meta_keywords?: string;
+  canonical_url?: string;
+  og_title?: string;
+  og_description?: string;
+  og_image?: string;
+  robots_index?: boolean;
+  aeo_summary?: string;
+  aeo_faqs?: AeoFaq[];
+  aeo_highlights?: string[];
+}
+
+export interface SiteSeoPayload {
+  site_name?: string;
+  title?: string;
+  description?: string;
+  url?: string;
+  json_ld?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface Paginated<T> {
@@ -20,7 +160,7 @@ export interface Paginated<T> {
   results: T[];
 }
 
-export interface Category {
+export interface Category extends SeoAeoInput {
   id: number;
   name: string;
   slug: string;
@@ -31,9 +171,10 @@ export interface Category {
   display_order?: number;
   is_active?: boolean;
   product_count?: number;
+  seo?: SeoComputed | null;
 }
 
-export interface Brand {
+export interface Brand extends SeoAeoInput {
   id: number;
   name: string;
   slug: string;
@@ -42,6 +183,7 @@ export interface Brand {
   website?: string;
   is_active?: boolean;
   product_count?: number;
+  seo?: SeoComputed | null;
 }
 
 export interface ProductSummary {
@@ -97,10 +239,22 @@ export interface Variant {
   in_stock: boolean;
   image?: string | null;
   is_active: boolean;
+  has_3d_model?: boolean;
+  model_3d_file?: string | null;
+  model_3d_format?: string | null;
+  model_3d_poster?: string | null;
+  camera_orbit?: string | null;
+  field_of_view?: string | null;
+  auto_rotate?: boolean;
+  allow_zoom?: boolean;
+  environment_preset?: string | null;
+  viewer_3d?: Viewer3D | null;
 }
 
 export interface Viewer3D {
   id: number;
+  product_id?: number;
+  sku?: string;
   name: string;
   has_3d_model: boolean;
   model_3d_file: string | null;
@@ -111,9 +265,10 @@ export interface Viewer3D {
   auto_rotate?: boolean;
   allow_zoom?: boolean;
   environment_preset?: string | null;
+  source?: 'variant' | 'product';
 }
 
-export interface ProductDetail extends ProductSummary {
+export interface ProductDetail extends ProductSummary, SeoAeoInput {
   description: string;
   warranty_information: string;
   estimated_arrival_days: number;
@@ -121,6 +276,18 @@ export interface ProductDetail extends ProductSummary {
   specifications: Specification[];
   variants: Variant[];
   viewer_3d: Viewer3D | null;
+  seo?: SeoComputed | null;
+}
+
+export interface AdminProduct extends ProductDetail {
+  cost_price?: string | null;
+  low_stock_threshold?: number;
+  is_active: boolean;
+}
+
+export interface AdminVariant extends Variant {
+  product: number;
+  created_at?: string;
 }
 
 export interface CartItem {
@@ -176,7 +343,7 @@ export interface CouponResult {
   message: string;
 }
 
-export interface Campaign {
+export interface Campaign extends SeoAeoInput {
   id: number;
   title: string;
   slug: string;
@@ -187,6 +354,33 @@ export interface Campaign {
   end_date: string;
   is_active: boolean;
   is_live: boolean;
+  auto_disable?: boolean;
+  scheduled_status?: ScheduledStatus;
+  seo?: SeoComputed | null;
+}
+
+export type ScheduledStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
+
+export interface AdminCoupon {
+  id: number;
+  code: string;
+  discount_type: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discount_value: string;
+  min_order_amount: string | null;
+  max_discount_amount: string | null;
+  valid_from: string;
+  valid_until: string;
+  usage_limit: number | null;
+  usage_count: number;
+  auto_disable: boolean;
+  is_active: boolean;
+  scheduled_status: ScheduledStatus;
+  created_at: string;
+}
+
+export interface AdminCampaign extends Campaign {
+  auto_disable: boolean;
+  scheduled_status: ScheduledStatus;
 }
 
 export type OrderStatus =
@@ -203,7 +397,7 @@ export type OrderStatus =
 
 export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED' | 'CHARGEDBACK';
 
-export type PaymentMethod = 'PAYHERE' | 'KOKO' | 'MINTPAY' | 'BANK_TRANSFER' | 'CARD_ONLINE';
+export type PaymentMethod = 'PAYHERE' | 'BANK_TRANSFER' | 'CARD_ONLINE';
 
 export interface PaymentConfig {
   online_payments_enabled: boolean;
@@ -215,8 +409,6 @@ export interface PaymentConfig {
 export interface OnlinePaymentSettings {
   enabled: boolean;
   payhere_enabled: boolean;
-  koko_enabled: boolean;
-  mintpay_enabled: boolean;
 }
 
 export interface PaymentRefund {
@@ -325,6 +517,7 @@ export interface Order {
   delivered_at?: string | null;
   items: OrderItem[];
   status_history?: StatusHistory[];
+  guest_access_token?: string;
 }
 
 export interface OrderSummary {
@@ -469,4 +662,63 @@ export interface ReportPayload {
   end_date?: string;
   summary?: Record<string, ReportValue>;
   [key: string]: unknown;
+}
+
+export interface StockMovement {
+  id: number;
+  product: number;
+  product_name?: string;
+  product_sku?: string;
+  variant?: number | null;
+  variant_name?: string | null;
+  movement_type: string;
+  quantity: number;
+  before_stock?: number;
+  after_stock?: number;
+  reason?: string;
+  reference_id?: string | null;
+  created_by_email?: string | null;
+  created_at: string;
+}
+
+export interface AdminOrderDetail extends Order {
+  guest_name?: string | null;
+  guest_email?: string | null;
+  guest_phone?: string | null;
+  payments?: AdminPayment[];
+}
+
+export interface CancellationRequest {
+  id: number;
+  order: number;
+  order_number?: string;
+  reason: string;
+  status: string;
+  admin_note?: string | null;
+  created_at: string;
+  updated_at?: string;
+  customer_name?: string;
+  customer_email?: string;
+}
+
+export interface ReturnRefundRequest {
+  id: number;
+  order: number;
+  order_number?: string;
+  type: string;
+  reason: string;
+  refund_amount: string;
+  bank_details_for_refund?: string | null;
+  status: string;
+  admin_note?: string | null;
+  created_at: string;
+  updated_at?: string;
+  customer_name?: string;
+}
+
+export interface DeliveryPricingPolicy {
+  free_delivery_threshold_lkr: string;
+  standard_fee_lkr: string;
+  colombo_eta_days: number;
+  outstation_eta_days: number;
 }
