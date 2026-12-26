@@ -22,6 +22,7 @@ export function PromoBanners() {
               src={b.image}
               alt={b.alt}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-300 ease-snappy group-hover:scale-[1.04]" />
             
               <span className="absolute inset-0 -z-10 bg-black/35 transition-colors duration-200 ease-snappy group-hover:bg-black/45" aria-hidden="true" />

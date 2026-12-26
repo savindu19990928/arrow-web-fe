@@ -38,6 +38,7 @@ export function FeatureTabs() {
               alt={i === index ? f.alt : ''}
               aria-hidden={i !== index}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
               initial={false}
               animate={{ opacity: i === index ? 1 : 0, scale: i === index || reduceMotion ? 1 : 1.04 }}

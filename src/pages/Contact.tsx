@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDownIcon, ClockIcon, MailIcon, MessageCircleIcon, PhoneIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHero } from '../components/layout/PageHero';
-import { contactInfo, faqs, images } from '../data/site';
+import { contactInfo, faqs, imageAlts, images } from '../data/site';
 import { useSeo } from '../hooks/useSeo';
 
 const topics = ['Product enquiry', 'Order & delivery', 'Payments', 'Returns & refunds', 'Warranty claim', 'Service & repair', 'Other'];
@@ -42,7 +42,7 @@ export function Contact() {
 
   return (
     <>
-      <PageHero title="Contact" accent="Us" subtitle="Questions about a ride, an order or a repair? We're here." image={images.hero} crumbs={[{ label: 'Contact' }]} />
+      <PageHero title="Contact" accent="Us" subtitle="Questions about a ride, an order or a repair? We're here." image={images.hero} imageAlt={imageAlts.hero} crumbs={[{ label: 'Contact' }]} />
 
       <div className="mx-auto grid max-w-site gap-12 px-4 py-14 md:px-6 lg:grid-cols-[1fr_1.2fr]">
         <div>

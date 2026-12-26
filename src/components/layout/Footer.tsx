@@ -84,8 +84,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Arrow Ventures (Pvt) Ltd. All rights reserved.</p>
+        <div className="mt-6 flex flex-col gap-3 text-xs text-white/50 md:flex-row md:items-center md:justify-end">
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {legalLinks.map((l) =>
             <li key={l.label}>

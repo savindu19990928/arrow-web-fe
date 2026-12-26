@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { XIcon } from 'lucide-react';
 import { PageHero } from '../components/layout/PageHero';
 import { claimSteps, warrantyCoverage, warrantyExclusions } from '../data/maintenance';
-import { contactInfo, images } from '../data/site';
+import { contactInfo, imageAlts, images } from '../data/site';
 import { useSeo } from '../hooks/useSeo';
 
 export function Warranty() {
@@ -20,8 +20,9 @@ export function Warranty() {
         accent="& Claims"
         subtitle="Clear coverage on every product, and a simple way to claim."
         image={images.workshop}
+        imageAlt={imageAlts.workshop}
         crumbs={[{ label: 'Warranty' }]} />
-      
+
 
       <section className="mx-auto max-w-site px-4 py-14 md:px-6" aria-labelledby="wr-h">
         <p className="eyebrow">Coverage</p>
@@ -41,7 +42,7 @@ export function Warranty() {
             </thead>
             <tbody className="divide-y divide-line">
               {warrantyCoverage.map((w) =>
-              <tr key={w.component}>
+                <tr key={w.component}>
                   <th scope="row" className="py-3.5 text-left font-semibold">{w.component}</th>
                   <td className="py-3.5 font-display text-lg font-bold text-brand">{w.period}</td>
                   <td className="py-3.5 text-ink-700">{w.notes}</td>
@@ -58,7 +59,7 @@ export function Warranty() {
             <h2 className="font-display text-2xl font-bold">Not covered</h2>
             <ul className="mt-4 space-y-2.5 text-sm text-ink-700">
               {warrantyExclusions.map((x) =>
-              <li key={x} className="flex items-start gap-2">
+                <li key={x} className="flex items-start gap-2">
                   <XIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                   {x}
                 </li>
@@ -70,7 +71,7 @@ export function Warranty() {
             <h2 className="font-display text-2xl font-bold">How to make a claim</h2>
             <ol className="mt-5 grid gap-6 sm:grid-cols-2">
               {claimSteps.map((s, i) =>
-              <li key={s.title} className="flex gap-4">
+                <li key={s.title} className="flex gap-4">
                   <span className="headline text-4xl text-brand" aria-hidden="true">{i + 1}</span>
                   <div>
                     <p className="font-semibold">{s.title}</p>

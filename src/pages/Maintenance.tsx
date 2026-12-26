@@ -4,7 +4,7 @@ import { AlertTriangleIcon, ArrowRightIcon, BatteryChargingIcon, CheckIcon, Cloc
 import { PageHero } from '../components/layout/PageHero';
 import { ServiceBookingForm } from '../components/maintenance/ServiceBookingForm';
 import { batteryCareTips, commonRepairs, maintenanceSchedule, serviceSteps, warningSigns } from '../data/maintenance';
-import { contactInfo, images } from '../data/site';
+import { contactInfo, imageAlts, images } from '../data/site';
 import { useSeo } from '../hooks/useSeo';
 
 const sections = [
@@ -28,6 +28,7 @@ export function Maintenance() {
         accent="& Repairs"
         subtitle="Keep your e-cycle running like day one — expert servicing and honest repairs."
         image={images.workshop}
+        imageAlt={imageAlts.workshop}
         crumbs={[{ label: 'Maintenance & Repairs' }]} />
       
 

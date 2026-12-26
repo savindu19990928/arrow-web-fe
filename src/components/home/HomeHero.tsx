@@ -150,7 +150,8 @@ export function HomeHero() {
                 <img
                   src={s.image}
                   alt={active ? s.alt : ''}
-                  loading={i === 0 ? 'eager' : 'lazy'}
+                  loading="eager"
+                  decoding="async"
                   draggable={false}
                   className="h-full w-full select-none object-cover"
                   style={{ objectPosition: s.focus }} />
@@ -205,7 +206,7 @@ export function HomeHero() {
             i === index ? 'bg-[#EDEDED]' : 'hover:bg-surface'}`
             }>
             
-              <img src={s.thumb} alt="" className="h-full w-full object-contain p-1.5 mix-blend-multiply" draggable={false} />
+              <img src={s.thumb} alt="" loading="eager" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" draggable={false} />
             </button>
           )}
         </div>

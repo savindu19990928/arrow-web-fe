@@ -4,7 +4,7 @@ import { Loader2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { errorMessage } from '../utils/apiError';
-import { images } from '../data/site';
+import { imageAlts, images } from '../data/site';
 import { LogoMark } from '../components/layout/Logo';
 import { useSeo } from '../hooks/useSeo';
 
@@ -41,7 +41,7 @@ export function Auth({ mode }: {mode: 'login' | 'register';}) {
   return (
     <div className="grid min-h-[calc(100svh-3.5rem)] grid-cols-1 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
-        <img src={images.commuter} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <img src={images.commuter} alt={imageAlts.commuter} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-70" />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
           <LogoMark inverted className="h-14 w-14" />
           <p className="headline mt-6 text-5xl">Ride smarter.<br />Live greener.</p>

@@ -33,14 +33,24 @@ const;
 
 /** Brand photography — Sri Lankan riders and locations. Product imagery always comes from the API. */
 export const images = {
-  hero: "/87051f7c-42ae-4c01-83ff-76996d75df53.jpg",
-  galleFace: "/f3263429-b512-473a-b28f-c409ff95ae53.jpg",
-  commuter: "/4c783a0d-4c2d-481f-a333-be8cca5f80c7.jpg",
-  workshop: "/7d6165b0-3ec9-4f37-9e08-2a3aabfdcb48.jpg",
-  hillCountry: "/10819625-dee5-4bff-b4c3-28fea5492f82.jpg",
-  aboutHero: "/10819625-dee5-4bff-b4c3-28fea5492f82.jpg",
-  story: "/027acfa2-65ce-4be6-8f61-71f2fdc69996.jpg"
+  hero: "/photos/01-home-hero-01-sigiriya.webp",
+  galleFace: "/photos/02-home-hero-02-colombo.webp",
+  commuter: "/photos/06-account-galle-fort.webp",
+  workshop: "/photos/04-service-colombo.webp",
+  hillCountry: "/photos/05-about-koggala.webp",
+  aboutHero: "/photos/05-about-koggala.webp",
+  story: "/photos/16-about-hatton.webp"
 };
+
+export const imageAlts = {
+  hero: "Two cyclists ride past a lake at sunrise with Sigiriya Rock in the distance.",
+  galleFace: "A woman rides a grey e-bike beside Beira Lake with Colombo Lotus Tower behind her.",
+  commuter: "A man stands beside a grey e-bike on a palm-lined street in Galle Fort.",
+  workshop: "A mechanic checks the rear gears of a turquoise e-bike.",
+  hillCountry: "A woman cycles beside Koggala Lagoon in morning light.",
+  aboutHero: "A woman cycles beside Koggala Lagoon in morning light.",
+  story: "A father and daughter share a laugh over their handlebars in the hills near Hatton."
+} as const;
 
 export const whyArrow = [
 { title: 'Free islandwide delivery', text: 'On every order of LKR 100,000 or more. A flat LKR 2,500 below that.', icon: 'truck' },

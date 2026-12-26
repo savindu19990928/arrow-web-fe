@@ -8,12 +8,13 @@ interface PageHeroProps {
   accent?: string;
   subtitle?: string;
   image?: string;
+  imageAlt?: string;
   crumbs?: {label: string;to?: string;}[];
 }
 
 const ease = [0.23, 1, 0.32, 1] as const;
 
-export function PageHero({ title, accent, subtitle, image, crumbs = [] }: PageHeroProps) {
+export function PageHero({ title, accent, subtitle, image, imageAlt, crumbs = [] }: PageHeroProps) {
   const reduce = useReducedMotion();
   const line = (delay: number) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 18 },
@@ -26,7 +27,9 @@ export function PageHero({ title, accent, subtitle, image, crumbs = [] }: PageHe
       {image &&
       <motion.img
         src={image}
-        alt=""
+        alt={imageAlt ?? ''}
+        loading="eager"
+        decoding="async"
         className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55"
         initial={reduce ? false : { scale: 1.08 }}
         animate={{ scale: 1 }}

@@ -4,40 +4,40 @@ export const homeFeatures = [
   id: 'lightweight',
   title: 'Featherlight frames',
   text: 'Our lightest city e-bikes are easy to carry up stairs, into lifts and onto train platforms — no wrestling required.',
-  image: "/32247f94-b11f-4bbe-b82f-bf6c6c492f12.jpg",
-  alt: 'A woman carrying a lightweight black e-bike up city stairs'
+  image: "/photos/11-home-panel-01-haputale.webp",
+  alt: "Two cyclists round a bend between tea fields in the hills of Haputale."
 },
 {
   id: 'belt',
   title: 'Carbon belt drive',
   text: 'No grease, no rust and nothing to snap in the monsoon. Selected models ride on a clean, silent carbon belt.',
-  image: "/f8b846df-2855-486f-9a28-0442d7685556.jpg",
-  alt: 'Close-up of a carbon belt drive on a black e-bike'
+  image: "/photos/12-home-panel-02-handlebars.webp",
+  alt: "A rider looks over the handlebar display at a winding road through tea country."
 },
 {
   id: 'torque',
   title: 'Torque-sensing assist',
   text: 'Power responds to how hard you pedal, so hill-country climbs feel natural instead of jerky.',
-  image: "/4fdb2657-a8af-43b3-b2f6-10bba9d54381.jpg",
-  alt: 'A rider pedalling an e-bike uphill'
+  image: "/photos/13-home-panel-03-kandy.webp",
+  alt: "A woman rides a turquoise e-bike under the trees beside Kandy Lake."
 },
 {
   id: 'display',
   title: 'Smart display',
   text: 'Speed, range and assist level at a glance — with app connectivity on selected models.',
-  image: "/6ab3e91c-9499-44f4-a0b7-67ba20d12cd5.jpg",
-  alt: 'An e-bike handlebar with an integrated display and phone mount'
+  image: "/photos/14-home-panel-04-headlamp.webp",
+  alt: "A close view of the front light on a turquoise e-bike with Colombo at dusk behind it."
 }];
 
 
 /** Community grid — rider photos shared with #RideArrow. */
 export const communityPosts = [
-{ id: 'c1', handle: '@nadee.rides', image: "/21c08a85-ea9f-41cf-867d-e973edcfc3a5.jpg", alt: 'A rider parking a mint cruiser e-bike outside a café' },
-{ id: 'c2', handle: '@colombo.commute', image: "/d02923fe-78a6-4810-b6a4-c688c831cbb5.jpg", alt: 'A commuter in a suit riding a black e-bike across a bridge' },
-{ id: 'c3', handle: '@hillcountry.duo', image: "/77e93534-c85e-41fc-9cdd-ef406747af03.jpg", alt: 'Two friends with e-bikes at a lakeside viewpoint at sunset' },
-{ id: 'c4', handle: '@weekend.with.kavi', image: "/1e67d7fa-81e4-40cc-80b7-2fae1e98c76d.jpg", alt: 'A parent riding an e-bike with a child seat through a park' },
-{ id: 'c5', handle: '@minimal.miles', image: "/fd3d28e9-9245-4966-b6c1-437239dd651f.jpg", alt: 'A black e-bike leaning against a pastel wall' },
-{ id: 'c6', handle: '@south.coast.spins', image: "/f1e0c2aa-d81d-4626-b499-25e6ea6182cb.jpg", alt: 'A rider with an e-bike on a coastal road beside turquoise sea' }];
+{ id: 'c1', handle: '@nadee.rides', image: "/photos/17-gallery-01-galle.webp", alt: "A man takes a coffee break beside his turquoise e-bike in Galle Fort." },
+{ id: 'c2', handle: '@colombo.commute', image: "/photos/18-gallery-02-ella.webp", alt: "A cyclist pauses with her grey bike to watch a blue train cross the Nine Arch Bridge near Ella." },
+{ id: 'c3', handle: '@hillcountry.duo', image: "/photos/19-gallery-03-pedal.webp", alt: "A close view of a pedal and turquoise frame in motion." },
+{ id: 'c4', handle: '@weekend.with.kavi', image: "/photos/20-gallery-04-colombo.webp", alt: "A smiling cyclist rides past the colonnade at Independence Square." },
+{ id: 'c5', handle: '@minimal.miles', image: "/photos/21-gallery-05-hiriketiya.webp", alt: "Two riders cast long shadows on a palm-lined road beside the sea." },
+{ id: 'c6', handle: '@south.coast.spins', image: "/photos/22-gallery-06-jaffna.webp", alt: "A cyclist rides a grey e-bike by Jaffna Lagoon at dusk." }];
 
 
 /** Two-up promo banners (Tenways "Find a Store" / "Leasing" equivalents mapped to Arrow services). */
@@ -47,14 +47,14 @@ export const promoBanners = [
   title: 'Find a Store',
   text: 'Visit our showroom, take a test ride and talk to a rider who knows our roads.',
   cta: { label: 'Get Directions', to: '/contact' },
-  image: "/a047fe8b-da97-4762-a97a-61a4e6428793.jpg",
-  alt: 'A bright e-bike showroom with bikes lined up'
+  image: "/photos/15-home-card-01-colombo.webp",
+  alt: "A customer and a staff member look at a turquoise and a grey e-bike side by side."
 },
 {
   id: 'service',
   title: 'Book a Service',
   text: 'Tune-ups, battery health checks and repairs from certified Arrow technicians.',
   cta: { label: 'Book Now', to: '/maintenance' },
-  image: "/7d6165b0-3ec9-4f37-9e08-2a3aabfdcb48.jpg",
-  alt: 'A mechanic adjusting an e-bike on a repair stand'
+  image: "/photos/04-service-colombo.webp",
+  alt: "A mechanic checks the rear gears of a turquoise e-bike."
 }];

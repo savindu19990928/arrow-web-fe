@@ -33,12 +33,9 @@ export function CommunityGrid() {
         
         {communityPosts.map((p) =>
         <motion.li key={p.id} variants={staggerChild}>
-            <a href={instagram} target="_blank" rel="noreferrer" className="group relative block aspect-square overflow-hidden" aria-label={`${p.alt}, shared by ${p.handle}`}>
-              <img src={p.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-snappy group-hover:scale-[1.06]" />
-              <span className="absolute inset-0 flex items-end bg-black/0 p-3 text-sm font-medium text-white opacity-0 transition-[opacity,background-color] duration-200 ease-snappy group-hover:bg-black/30 group-hover:opacity-100">
-                <span className="translate-y-2 transition-transform duration-200 ease-snappy group-hover:translate-y-0">{p.handle}</span>
-              </span>
-            </a>
+            <div className="group relative block aspect-square overflow-hidden">
+              <img src={p.image} alt={p.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 ease-snappy group-hover:scale-[1.06]" />
+            </div>
           </motion.li>
         )}
       </motion.ul>

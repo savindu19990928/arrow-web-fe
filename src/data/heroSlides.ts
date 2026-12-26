@@ -22,10 +22,10 @@ export const heroSlides: HeroSlide[] = [
   title: 'Electric, Everyday',
   offer: 'Free islandwide delivery on orders over LKR 100,000',
   cta: { label: 'Explore More', to: '/shop' },
-  image: "/b4cfff67-2857-4ee3-905b-89c028dc2911.jpg",
+  image: "/photos/01-home-hero-01-sigiriya.webp",
   video: 'https://cdn.shopify.com/videos/c/o/v/6e16fb1725b643cca37124c99aa20af4.mp4',
-  thumb: "/67b957c5-a44c-44b8-b969-19ef193f6926.jpg",
-  alt: 'Three friends riding grey e-bikes along the Colombo seafront at golden hour',
+  thumb: "/photos/thumb-bike-black.webp",
+  alt: "Two cyclists ride past a lake at sunrise with Sigiriya Rock in the distance.",
   focus: '70% center'
 },
 {
@@ -34,9 +34,9 @@ export const heroSlides: HeroSlide[] = [
   title: 'City E-Bikes',
   offer: 'Free islandwide delivery on orders over LKR 100,000',
   cta: { label: 'Explore More', to: '/shop' },
-  image: "/87051f7c-42ae-4c01-83ff-76996d75df53.jpg",
-  thumb: "/de3fd3e6-2c02-43f0-bba4-a06a007be78f.jpg",
-  alt: 'A rider on a black lightweight city e-bike passing modern white architecture',
+  image: "/photos/01-home-hero-01-sigiriya.webp",
+  thumb: "/photos/thumb-bike-olive.webp",
+  alt: "Two cyclists ride past a lake at sunrise with Sigiriya Rock in the distance.",
   focus: '65% center'
 },
 {
@@ -45,9 +45,9 @@ export const heroSlides: HeroSlide[] = [
   title: 'Cruiser E-Bikes',
   offer: 'Pay securely online with PayHere or direct bank transfer',
   cta: { label: 'Explore More', to: '/shop?ordering=-average_rating' },
-  image: "/f3263429-b512-473a-b28f-c409ff95ae53.jpg",
-  thumb: "/aa92711a-de50-4842-a801-bcf7ec2dc0d0.jpg",
-  alt: 'A woman riding a mint step-through cruiser e-bike along a palm-lined promenade',
+  image: "/photos/02-home-hero-02-colombo.webp",
+  thumb: "/photos/thumb-bike-grey.webp",
+  alt: "A woman rides a grey e-bike beside Beira Lake with Colombo Lotus Tower behind her.",
   focus: '70% center'
 },
 {
@@ -56,8 +56,8 @@ export const heroSlides: HeroSlide[] = [
   title: 'Hybrid E-Bikes',
   offer: 'Book a test ride or service with our Sri Lankan technicians',
   cta: { label: 'Explore More', to: '/shop?in_stock=true' },
-  image: "/0dff9f74-c9a9-4d66-aee6-c832cb577351.jpg",
-  thumb: "/19402f2f-f3a5-484c-86aa-dbfbb263fb6c.jpg",
-  alt: 'A rider on a navy hybrid e-bike on a countryside gravel road at golden hour',
+  image: "/photos/03-home-hero-03-tangalle.webp",
+  thumb: "/photos/thumb-bike-turquoise.webp",
+  alt: "A cyclist rides a turquoise e-bike along the coast near Tangalle.",
   focus: '70% center'
 }];

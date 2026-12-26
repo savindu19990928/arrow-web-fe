@@ -9,7 +9,7 @@ import { PageHero } from '../components/layout/PageHero';
 import { OrderTimeline } from '../components/orders/OrderTimeline';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { PaymentPanel } from '../components/checkout/PaymentPanel';
-import { images } from '../data/site';
+import { imageAlts, images } from '../data/site';
 import { useSeo } from '../hooks/useSeo';
 import type { TrackResult } from '../types/api';
 
@@ -72,7 +72,7 @@ export function TrackOrder() {
 
   return (
     <>
-      <PageHero title="Track" accent="Order" subtitle="Check where your ride is, any time." image={images.aboutHero} crumbs={[{ label: 'Track Order' }]} />
+      <PageHero title="Track" accent="Order" subtitle="Check where your ride is, any time." image={images.aboutHero} imageAlt={imageAlts.aboutHero} crumbs={[{ label: 'Track Order' }]} />
       <div className="mx-auto grid max-w-site grid-cols-1 gap-10 px-4 py-12 md:px-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         <form
           onSubmit={(e) => {

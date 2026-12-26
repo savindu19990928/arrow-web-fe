@@ -1,12 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, CircleCheckIcon, EyeIcon, GemIcon, HeadsetIcon, LeafIcon, ShieldCheckIcon, TruckIcon, BoxIcon } from "lucide-react";
+import { ArrowRightIcon, CircleCheckIcon, EyeIcon, GemIcon, HeadsetIcon, LeafIcon, ShieldCheckIcon, TruckIcon, type LucideIcon } from "lucide-react";
 import { PageHero } from "../components/layout/PageHero";
 import { LogoMark } from "../components/layout/Logo";
-import { aboutValues, images, whyChooseUs } from "../data/site";
+import { aboutValues, imageAlts, images, whyChooseUs } from "../data/site";
 import { useSeo } from "../hooks/useSeo";
 
-const iconMap: Record<string, BoxIcon> = {
+const iconMap: Record<string, LucideIcon> = {
   leaf: LeafIcon,
   eye: EyeIcon,
   gem: GemIcon,
@@ -26,11 +26,11 @@ export function About() {
   });
   return (
     <>
-      <PageHero title="About" accent="Us" subtitle="Driving a greener, smarter and more connected Sri Lanka." image={images.aboutHero} crumbs={[{ label: 'About Us' }]} />
+      <PageHero title="About" accent="Us" subtitle="Driving a greener, smarter and more connected Sri Lanka." image={images.aboutHero} imageAlt={imageAlts.aboutHero} crumbs={[{ label: 'About Us' }]} />
 
       <section className="grid items-center gap-8 pt-5 md:grid-cols-2" aria-labelledby="story-h">
         <div className="relative">
-          <img src={images.story} alt="Arrow Ventures fat-tire e-cycle in the city" className="slant-right h-[260px] w-full object-cover grayscale md:h-[300px]" />
+          <img src={images.story} alt={imageAlts.story} decoding="async" className="slant-right h-[260px] w-full object-cover grayscale md:h-[300px]" />
           <div className="absolute inset-y-0 right-[3%] hidden w-1.5 skew-x-[-24deg] bg-white md:block" aria-hidden="true" />
         </div>
         <div className="px-4 md:pl-2 md:pr-10">
@@ -76,7 +76,7 @@ export function About() {
           </p>
           <ul className="mt-4 space-y-1.5">
             {promises.map((p) =>
-            <li key={p} className="flex items-center gap-3 text-sm">
+              <li key={p} className="flex items-center gap-3 text-sm">
                 <CircleCheckIcon className="h-5 w-5 shrink-0 fill-ink text-white" aria-hidden="true" />
                 {p}
               </li>
@@ -101,7 +101,7 @@ export function About() {
       </section>
 
       <section className="relative overflow-hidden bg-ink text-white" aria-labelledby="join-h">
-        <img src={images.aboutHero} alt="" className="absolute inset-y-0 left-0 hidden h-full w-[48%] object-cover grayscale md:block slant-right" />
+        <img src={images.aboutHero} alt="" loading="lazy" decoding="async" className="absolute inset-y-0 left-0 hidden h-full w-[48%] object-cover grayscale md:block slant-right" />
         <div className="relative mx-auto flex max-w-site items-center justify-end px-4 py-9 md:px-6">
           <div className="max-w-lg md:mr-40">
             <h2 id="join-h" className="headline text-3xl md:text-[34px]">Join the Arrow Ventures Family</h2>
@@ -109,7 +109,7 @@ export function About() {
             <Link
               to="/shop"
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-brand-hover">
-              
+
               Explore Our Products <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
